@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habit Companion 微習慣陪伴夥伴｜商業與產品計畫書</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FAF8F5;
+      color: #2D3436;
+      overflow-x: hidden;
+    }
+    /* 莫蘭迪色系定義 */
+    .bg-avocado { background-color: #6B8E78; }
+    .text-avocado { color: #6B8E78; }
+    .bg-terracotta { background-color: #D98A6C; }
+    .text-terracotta { color: #D98A6C; }
+    .bg-cream { background-color: #FAF8F5; }
+    .bg-sand { background-color: #F0EBE1; }
+
+    /* 漂浮與呼吸動畫 */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .animate-float { animation: float 4s ease-in-out infinite; }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .animate-pulse-soft { animation: pulseSoft 3s ease-in-out infinite; }
+
+    /* 捲動淡入特效 */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 3D 翻轉卡片特效 */
+    .flip-card { perspective: 1000px; }
+    .flip-card-inner {
+      transition: transform 0.7s;
+      transform-style: preserve-3d;
+    }
+    .flip-card:hover .flip-card-inner, .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#6B8E78] selection:text-white">
+
+  <!-- 頂部導覽列 -->
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-[#FAF8F5]/85 border-b border-[#E5DEC9]">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-2 font-black text-xl tracking-tight text-[#4A6353]">
+        <span class="text-2xl">🌱</span> Habit Companion
+      </div>
+      <div class="hidden md:flex gap-6 text-sm font-medium text-gray-600">
+        <a href="#pain" class="hover:text-[#6B8E78] transition">市場痛點</a>
+        <a href="#features" class="hover:text-[#6B8E78] transition">五大核心引擎</a>
+        <a href="#demo" class="hover:text-[#6B8E78] transition">互動體驗</a>
+        <a href="#business" class="hover:text-[#6B8E78] transition">商業變現與藍圖</a>
+      </div>
+      <a href="#business" class="bg-avocado text-white text-sm font-bold px-4 py-2 rounded-full shadow-sm hover:opacity-90 transition">
+        投資與合作洽談
+      </a>
+    </div>
+  </nav>
+
+  <!-- HERO 視覺主舞台 -->
+  <header class="relative max-w-5xl mx-auto px-6 pt-16 pb-24 text-center">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F0EBE1] text-[#6B8E78] text-xs font-bold mb-6 tracking-wide">
+      ✨ AI 行為科學 × 零罪惡感微習慣陪伴平台
+    </div>
+    <h1 class="text-4xl md:text-6xl font-black leading-tight text-gray-800 mb-6">
+      不是你沒有意志力，<br />
+      是傳統工具<span class="text-terracotta underline decoration-wavy decoration-[#D98A6C]/40 underline-offset-8">只會逼你打勾</span>
+    </h1>
+    <p class="max-w-2xl mx-auto text-gray-600 text-lg md:text-xl leading-relaxed mb-10">
+      <strong>Habit Companion</strong> 是首款結合「漸進式 AI 生活問診」、「30 本腦科學與心理學知識庫」與「在地行動地圖破障」的陪伴型 App——把改變的阻力降到 2 分鐘，讓好習慣自然長出來。
+    </p>
+
+    <!-- 動態漂浮核心數據膠囊 -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mb-12">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#EDE7DC] animate-float" style="animation-delay: 0s;">
+        <div class="text-3xl font-black text-avocado mb-1">2 分鐘</div>
+        <div class="text-xs text-gray-500 font-medium">極小啟動門檻＋30秒降級保底機制</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#EDE7DC] animate-float" style="animation-delay: 0.5s;">
+        <div class="text-3xl font-black text-terracotta mb-1">30 本經典</div>
+        <div class="text-xs text-gray-500 font-medium">神經科學與行為心理學實證知識庫</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#EDE7DC] animate-float" style="animation-delay: 1s;">
+        <div class="text-3xl font-black text-[#5C768D] mb-1">1 鍵破障</div>
+        <div class="text-xs text-gray-500 font-medium">問診直連 Google Maps 與 LINE 共好圈</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 1: 市場痛點與我們的解方 -->
+  <section id="pain" class="bg-sand py-20 px-6">
+    <div class="max-w-5xl mx-auto reveal">
+      <div class="text-center mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-terracotta">WHY TRADITIONAL APPS FAIL</span>
+        <h2 class="text-3xl font-black mt-2 text-gray-800">為什麼 92% 的人下載習慣 App 三天就放棄？</h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <!-- 傳統 App -->
+        <div class="bg-white/70 p-8 rounded-3xl border border-gray-200">
+          <div class="text-sm font-bold text-gray-400 mb-4">❌ 傳統打卡工具的致命傷</div>
+          <ul class="space-y-4 text-gray-600">
+            <li class="flex items-start gap-3">
+              <span class="text-red-400 font-bold">✕</span>
+              <span><strong>只給空白表格，不教方法：</strong>只叫你「去跑步、多吃菜」，沒跑鞋、外食族根本無從下手。</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-red-400 font-bold">✕</span>
+              <span><strong>連續天數歸零的罪惡感：</strong>加班漏掉一天，紅色警告讓連續紀錄歸零，使用者直接自暴自棄刪 App。</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-red-400 font-bold">✕</span>
+              <span><strong>缺乏情緒價值與科學說服力：</strong>不知道「今天多喝 200cc 水」對身體有什麼即時好處，動力迅速消退。</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Habit Companion 解法 -->
+        <div class="bg-white p-8 rounded-3xl border-2 border-[#6B8E78] shadow-lg relative overflow-hidden">
+          <div class="absolute top-0 right-0 bg-avocado text-white text-xs font-bold px-4 py-1 rounded-bl-xl">
+            我們的護城河
+          </div>
+          <div class="text-sm font-bold text-avocado mb-4">✅ Habit Companion 陪伴式引擎</div>
+          <ul class="space-y-4 text-gray-700">
+            <li class="flex items-start gap-3">
+              <span class="text-avocado font-bold">✔</span>
+              <span><strong>AI 漸進式問診＋在地破障：</strong>像貼心教練一問一答確認現況，直接給食材清單與<strong>最近蔬果店/鞋店地圖導航</strong>。</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-avocado font-bold">✔</span>
+              <span><strong>獨創「今天太累降級模式」：</strong>沒有紅字懲罰！疲憊時一鍵切換為「30 秒微行動」，守住成就感不中斷。</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-avocado font-bold">✔</span>
+              <span><strong>心理登月＋30 本書知識庫：</strong>每次打卡彈出實證科學冷知識與金句，支援一鍵劃線收藏與 LINE 好友共好。</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: 五大核心功能（互動翻轉卡片） -->
+  <section id="features" class="py-20 px-6 max-w-5xl mx-auto reveal">
+    <div class="text-center mb-12">
+      <span class="text-xs font-bold uppercase tracking-widest text-avocado">PRODUCT ARCHITECTURE</span>
+      <h2 class="text-3xl font-black mt-2 text-gray-800">五大核心產品亮點（滑鼠移過或點擊卡片翻面看細節）</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- 卡片 1 -->
+      <div class="flip-card h-72 cursor-pointer" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front absolute w-full h-full bg-white rounded-3xl p-7 shadow-sm border border-[#EDE7DC] flex flex-col justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-[#6B8E78]/15 flex items-center justify-center text-2xl">🩺</div>
+            <div>
+              <h3 class="text-xl font-black text-gray-800 mb-2">1. AI 漸進式問診教練</h3>
+              <p class="text-sm text-gray-500">單次單問＋快速選項膠囊，挖出真實痛點並直連 Google Maps 排除障礙。</p>
+            </div>
+            <div class="text-xs font-bold text-avocado">點擊翻看實戰案例 ↻</div>
+          </div>
+          <div class="flip-card-back absolute w-full h-full bg-avocado text-white rounded-3xl p-7 flex flex-col justify-between">
+            <div class="text-xs font-bold uppercase tracking-wider opacity-80">實戰場景：便秘與跑步</div>
+            <p class="text-sm leading-relaxed">
+              輸入「最近便秘」，AI 確認飲食後開出「晚餐吃 1 拳頭秋葵或地瓜葉」，解釋水溶性纖維原理，並直接彈出<strong>「導航離家最近生鮮蔬果店」</strong>卡片，徹底消滅執行阻力。
+            </p>
+            <div class="text-xs opacity-80">內建 BMI 關節保護與跑姿指導邏輯</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卡片 2 -->
+      <div class="flip-card h-72 cursor-pointer" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front absolute w-full h-full bg-white rounded-3xl p-7 shadow-sm border border-[#EDE7DC] flex flex-col justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-[#D98A6C]/15 flex items-center justify-center text-2xl">🌿</div>
+            <div>
+              <h3 class="text-xl font-black text-gray-800 mb-2">2. 反罪惡感 2 分鐘降級</h3>
+              <p class="text-sm text-gray-500">結合《原子習慣》與《微習慣》，徹底根除「中斷一次就全盤放棄」的人性弱點。</p>
+            </div>
+            <div class="text-xs font-bold text-terracotta">點擊翻看運作機制 ↻</div>
+          </div>
+          <div class="flip-card-back absolute w-full h-full bg-terracotta text-white rounded-3xl p-7 flex flex-col justify-between">
+            <div class="text-xs font-bold uppercase tracking-wider opacity-80">Never Miss Twice 原則</div>
+            <p class="text-sm leading-relaxed">
+              每張卡片皆內建<strong>「今天太累，換成 30 秒保底版」</strong>按鈕。加班無力慢跑時，一鍵降級為「把跑鞋擺到玄關＋伸展 30 秒」，同樣完成打卡並灌溉頂部陪伴小植物。
+            </p>
+            <div class="text-xs opacity-80">支援天 / 週 / 月 / 年彈性週期與自選提醒</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卡片 3 -->
+      <div class="flip-card h-72 cursor-pointer" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front absolute w-full h-full bg-white rounded-3xl p-7 shadow-sm border border-[#EDE7DC] flex flex-col justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-[#5C768D]/15 flex items-center justify-center text-2xl">📚</div>
+            <div>
+              <h3 class="text-xl font-black text-gray-800 mb-2">3. 30 本書科學知識與劃線</h3>
+              <p class="text-sm text-gray-500">打卡後觸發「心理登月」冷知識彈窗，將閱讀學習轉化為日常多巴胺回饋。</p>
+            </div>
+            <div class="text-xs font-bold text-[#5C768D]">點擊翻看知識引擎 ↻</div>
+          </div>
+          <div class="flip-card-back absolute w-full h-full bg-[#5C768D] text-white rounded-3xl p-7 flex flex-col justify-between">
+            <div class="text-xs font-bold uppercase tracking-wider opacity-80">五大領域實證書庫</div>
+            <p class="text-sm leading-relaxed">
+              精煉《為什麼要睡覺》、《自律神經超圖解》、《情緒敏捷力》等 30 本經典為 60+ 則知識卡片。支援<strong>螢光筆一鍵劃線收藏</strong>，建立專屬隨身打氣金句庫。
+            </p>
+            <div class="text-xs opacity-80">零額外 API 成本的結構化知識引擎</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: 互動式功能體驗模擬區 -->
+  <section id="demo" class="bg-sand py-20 px-6 reveal">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-terracotta">INTERACTIVE PROTOTYPE</span>
+        <h2 class="text-3xl font-black mt-2 text-gray-800">核心創新體驗：自由進度追蹤 × LINE 隱私共好</h2>
+        <p class="text-gray-600 text-sm mt-2">點擊下方按鈕，直接體驗 App 內的「智能進度對照打卡」與「視覺月曆」</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <!-- 左側：模擬手機打卡卡片 -->
+        <div class="bg-[#FAF8F5] p-6 rounded-[2rem] shadow-xl border-4 border-white max-w-sm mx-auto w-full">
+          <div class="flex justify-between items-center mb-4">
+            <span class="text-xs font-bold text-avocado bg-[#6B8E78]/10 px-3 py-1 rounded-full">🌱 陪伴第 14 天</span>
+            <span class="text-xs text-gray-400">🔔 20:30 提醒</span>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#EDE7DC] mb-4">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h4 class="font-bold text-gray-800">💧 每日溫水補充計畫</h4>
+                <p class="text-xs text-gray-400 mt-0.5">本週進度：4 / 5 次</p>
+              </div>
+              <span class="text-lg">💧</span>
+            </div>
+
+            <!-- 上一次進度自動帶出 -->
+            <div class="bg-[#F0EBE1] rounded-xl p-3 my-3 text-xs">
+              <span class="text-gray-500">上一次進度：</span>
+              <span id="lastProgress" class="font-bold text-avocado">1000cc（精神超好！）</span>
+            </div>
+
+            <div class="flex gap-2 mt-3">
+              <input id="newProgressInput" type="text" placeholder="輸入本次進度，如 1200cc..." class="w-full text-xs px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#6B8E78]" />
+              <button onclick="simulateCheckin()" class="bg-avocado text-white text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap hover:opacity-90 transition">
+                打卡
+              </button>
+            </div>
+          </div>
+
+          <!-- 動態彈出的心理登月知識回饋 -->
+          <div id="knowledgeToast" class="hidden bg-[#6B8E78] text-white p-4 rounded-2xl text-xs leading-relaxed animate-pulse-soft">
+            <div class="font-bold mb-1">✨ 太棒了！觸發《自律神經超圖解》冷知識：</div>
+            「早晨與日間補充足夠水分，能啟動副交感神經並促進腸道胃結腸反射，身體正在感謝你！」
+          </div>
+        </div>
+
+        <!-- 右側：第四、五大功能說明 -->
+        <div class="space-y-6">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-[#EDE7DC]">
+            <h3 class="font-black text-lg text-gray-800 mb-2">📅 4. 無框架自由進度 ＋ 整合視覺月曆</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              捨棄死板的表單限制！無論是「喝水 1200cc」、「超慢跑 3km 坡度 5」或「讀到第 120 頁」，打卡時自動顯示<strong>「上一次進度」</strong>激發微幅超越動力。支援照片隨手拍，並在月曆上以<strong>專屬彩色小記號</strong>一目瞭然整月軌跡。
+            </p>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-[#EDE7DC]">
+            <h3 class="font-black text-lg text-gray-800 mb-2">💬 5. LINE 帳號連結 ＋ 隱私可控共好圈</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              一鍵連結 LINE 邀請好友組隊，且<strong>可自由勾選要公開哪幾個習慣月曆</strong>（例如共享「有氧運動」，保留「便秘改善」等私密習慣不公開），點擊好友頭像還能送出「遞水杯💧」零壓力鼓勵貼圖。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: 商業模式與三階段成長藍圖 -->
+  <section id="business" class="py-20 px-6 max-w-5xl mx-auto reveal">
+    <div class="text-center mb-14">
+      <span class="text-xs font-bold uppercase tracking-widest text-avocado">BUSINESS MODEL & ROADMAP</span>
+      <h2 class="text-3xl font-black mt-2 text-gray-800">可持續的商業變現與三階段落地路徑</h2>
+    </div>
+
+    <!-- 商業變現三引擎 -->
+    <div class="grid md:grid-cols-3 gap-6 mb-16">
+      <div class="bg-white p-6 rounded-3xl border border-[#EDE7DC] shadow-sm">
+        <div class="text-terracotta font-black text-sm mb-2">01｜Freemium 訂閱制</div>
+        <h3 class="font-bold text-lg mb-2">個人深度陪伴會員</h3>
+        <p class="text-sm text-gray-600">基礎打卡、月曆與每日知識免費使用；付費解鎖<strong>無限次 AI 深度問診、無限張成長照片雲端相簿</strong>與完整 30 本書主題知識包。</p>
+      </div>
+      <div class="bg-white p-6 rounded-3xl border border-[#EDE7DC] shadow-sm">
+        <div class="text-avocado font-black text-sm mb-2">02｜LBS 在地導流分潤</div>
+        <h3 class="font-bold text-lg mb-2">精準健康生活異業合作</h3>
+        <p class="text-sm text-gray-600">當 AI 教練建議「補充高纖蔬果」或「挑選跑鞋」並導向 Google Maps 時，與<strong>健康餐盒、運動品牌、瑜珈教室</strong>合作發放達成任務專屬優惠券。</p>
+      </div>
+      <div class="bg-white p-6 rounded-3xl border border-[#EDE7DC] shadow-sm">
+        <div class="text-[#5C768D] font-black text-sm mb-2">03｜B2B 企業員工健康計畫</div>
+        <h3 class="font-bold text-lg mb-2">企業 ESG 與團隊共好方案</h3>
+        <p class="text-sm text-gray-600">提供企業導入「員工飲水、步行、睡眠改善挑戰賽」，透過 LINE 群組共好機制提升團隊凝聚力並降低職場過勞風險。</p>
+      </div>
+    </div>
+
+    <!-- 執行時間軸 -->
+    <div class="bg-white p-8 md:p-10 rounded-3xl border border-[#EDE7DC] shadow-sm">
+      <h3 class="font-black text-xl text-gray-800 mb-6">🚀 專案執行里程碑（低成本敏捷推進）</h3>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="border-l-4 border-[#6B8E78] pl-4">
+          <div class="text-xs font-bold text-avocado">Phase 1｜已完成架構與核心邏輯</div>
+          <h4 class="font-bold text-base mt-1 mb-2">MVP 規格與 30 本書大腦建置</h4>
+          <p class="text-xs text-gray-500 leading-relaxed">完成專案最高規範（AGENTS.md）、AI 問診教練技能（SKILL.md）與 60 則實證科學卡片庫設計。</p>
+        </div>
+        <div class="border-l-4 border-[#D98A6C] pl-4">
+          <div class="text-xs font-bold text-terracotta">Phase 2｜第 1 個月（種子驗證期）</div>
+          <h4 class="font-bold text-base mt-1 mb-2">PWA 網頁版上線與 50 位種子實測</h4>
+          <p class="text-xs text-gray-500 leading-relaxed">透過 Vercel 部署公開測試版，驗證「2 分鐘降級按鈕使用率」與「LINE 共享月曆邀請轉化率」。</p>
+        </div>
+        <div class="border-l-4 border-[#5C768D] pl-4">
+          <div class="text-xs font-bold text-[#5C768D]">Phase 3｜第 2～3 個月（商業擴張期）</div>
+          <h4 class="font-bold text-base mt-1 mb-2">正式 LINE Login 串接與異業導流</h4>
+          <p class="text-xs text-gray-500 leading-relaxed">導入雲端多裝置即時同步、上架 iOS/Android 商店，並啟動首波健康餐飲與運動品牌導流合作。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 頁尾 -->
+  <footer class="bg-[#2D3436] text-gray-300 py-12 px-6 text-center">
+    <div class="text-2xl mb-2">🌱</div>
+    <div class="font-bold text-white text-lg mb-2">Habit Companion — 讓每一次微小的開始，都值得被溫柔慶祝</div>
+    <p class="text-xs text-gray-400">產品企劃與架構設計｜支援 PWA 手機體驗・AI 行為科學驅動</p>
+  </footer>
+
+  <!-- 互動腳本 -->
+  <script>
+    // 捲動漸顯動畫
+    const reveals = document.querySelectorAll('.reveal');
+    const revealOnScroll = () => {
+      const windowHeight = window.innerHeight;
+      reveals.forEach(el => {
+        const top = el.getBoundingClientRect().top;
+        if (top < windowHeight - 80) el.classList.add('active');
+      });
+    };
+    window.addEventListener('scroll', revealOnScroll);
+    revealOnScroll();
+
+    // 模擬打卡互動
+    function simulateCheckin() {
+      const input = document.getElementById('newProgressInput');
+      const last = document.getElementById('lastProgress');
+      const toast = document.getElementById('knowledgeToast');
+      const val = input.value.trim() || '1200cc（剛完成打卡！）';
+      last.textContent = val;
+      input.value = '';
+      toast.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
