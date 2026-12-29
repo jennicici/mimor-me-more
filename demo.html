@@ -3,763 +3,1428 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MIMOR — me more｜微習慣陪伴夥伴試用版</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236B8E78'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia, serif' font-weight='bold' font-size='36' fill='%23FAF8F5'%3EM%3C/text%3E%3C/svg%3E" />
+  <title>MIMOR — me more｜高質感自律與行為設計系統</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232E5244'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia, serif' font-weight='bold' font-size='34' fill='%23F6F3EC'%3EM%3C/text%3E%3C/svg%3E" />
   <style>
+    :root {
+      --bg-outer: #E4DFD3;
+      --bg-canvas: #F6F3EC;
+      --bg-card: #FFFFFF;
+      --bg-warm: #EFECE3;
+      --forest: #2E5244;
+      --forest-soft: #E6EFEA;
+      --terracotta: #C86D51;
+      --terracotta-soft: #F9EAE5;
+      --slate: #4A6B82;
+      --slate-soft: #E8EFF4;
+      --amber: #C6923A;
+      --amber-soft: #FBF3E4;
+      --plum: #7D5A68;
+      --ink: #1E2421;
+      --ink-sub: #5E6662;
+      --ink-mute: #949B97;
+      --border: #E5E0D5;
+      --font-serif: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background-color: #EAE4D7;
-      color: #2D3436;
+      font-family: var(--font-sans);
+      background: var(--bg-outer);
+      color: var(--ink);
       display: flex;
       justify-content: center;
       min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
     }
-    :root {
-      --cream: #FAF8F5;
-      --sand: #F0EBE1;
-      --avocado: #6B8E78;
-      --avocado-dark: #4A6353;
-      --terracotta: #D98A6C;
-      --slate: #5C768D;
-      --border: #E6DFD3;
-    }
-    /* 手機外框模擬 */
+
     .app-shell {
       width: 100%;
-      max-width: 414px;
+      max-width: 425px;
       min-height: 100vh;
-      background: var(--cream);
+      background: var(--bg-canvas);
       position: relative;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+      box-shadow: 0 28px 70px rgba(30, 36, 33, 0.12);
     }
-    /* 頂部列 */
+
+    /* 頂部精品品牌欄 */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(250, 248, 245, 0.92);
-      backdrop-filter: blur(8px);
-      padding: 14px 18px;
+      z-index: 30;
+      background: rgba(246, 243, 236, 0.92);
+      backdrop-filter: blur(14px);
+      padding: 16px 20px 12px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .brand { display: flex; align-items: baseline; gap: 6px; }
-    .brand-main { font-weight: 900; font-size: 20px; color: var(--avocado-dark); letter-spacing: 0.5px; }
-    .brand-sub { font-size: 12px; font-style: italic; color: var(--terracotta); }
-    .btn-add {
-      background: var(--avocado);
-      color: #fff;
+    .brand { display: flex; align-items: baseline; gap: 8px; }
+    .brand-logo {
+      font-family: var(--font-serif);
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--forest);
+    }
+    .brand-tag {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14px;
+      color: var(--terracotta);
+    }
+    .top-actions { display: flex; gap: 6px; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--forest) 0%, #223F34 100%);
+      color: #F6F3EC;
       border: none;
       padding: 7px 13px;
-      border-radius: 99px;
+      border-radius: 8px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
+      box-shadow: 0 3px 10px rgba(46, 82, 68, 0.2);
     }
-    /* 主內容區 */
-    .content { flex: 1; padding: 16px 16px 90px; overflow-y: auto; }
-    .tab-page { display: none; }
-    .tab-page.active { display: block; }
-
-    /* 陪伴小植物卡片 */
-    .plant-card {
-      background: linear-gradient(135deg, #6B8E78 0%, #567763 100%);
-      color: #fff;
-      border-radius: 22px;
-      padding: 18px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      box-shadow: 0 8px 20px rgba(107, 142, 120, 0.25);
-    }
-    .plant-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 18px;
-      background: rgba(255,255,255,0.18);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      flex-shrink: 0;
-    }
-    .progress-bar-bg {
-      height: 6px;
-      background: rgba(255,255,255,0.25);
-      border-radius: 99px;
-      margin-top: 8px;
-      overflow: hidden;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      background: #FAF8F5;
-      border-radius: 99px;
-      transition: width 0.4s ease;
-    }
-
-    /* 習慣卡片 */
-    .habit-card {
-      background: #fff;
+    .btn-ghost {
+      background: var(--bg-warm);
+      color: var(--ink-sub);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.02);
-    }
-    .habit-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
-    .habit-title { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; }
-    .habit-meta { font-size: 12px; color: #777; margin-top: 3px; }
-    .last-badge {
-      background: var(--sand);
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      color: #555;
-      margin-bottom: 12px;
-    }
-    .btn-row { display: flex; gap: 8px; }
-    .btn-done {
-      flex: 1.2;
-      background: var(--avocado);
-      color: #fff;
-      border: none;
-      padding: 10px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-lite {
-      flex: 1;
-      background: #F4EFE6;
-      color: #6B5E4C;
-      border: 1px solid #E2D9C8;
-      padding: 10px 8px;
-      border-radius: 12px;
-      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* 月曆 */
-    .cal-grid {
+    .main-area {
+      flex: 1;
+      padding: 14px 18px 92px;
+      overflow-y: auto;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* 可開闔手風琴區塊（Accordion） */
+    .accordion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .accordion-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .accordion-arrow {
+      font-size: 11px;
+      color: var(--ink-mute);
+      transition: transform 0.2s;
+    }
+    .accordion-body.collapsed { display: none; }
+
+    /* 本週進度視覺化卡片 */
+    .weekly-hero {
+      background: linear-gradient(135deg, #2E5244 0%, #3E6857 60%, #4E7866 100%);
+      color: #F6F3EC;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(46, 82, 68, 0.18);
+    }
+    .weekly-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .week-dots {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
-      background: #fff;
-      padding: 14px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
+      text-align: center;
     }
-    .cal-head { text-align: center; font-size: 11px; font-weight: 700; color: #999; padding-bottom: 6px; }
-    .cal-day {
-      aspect-ratio: 1;
+    .w-day {
+      background: rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 7px 0;
+      font-size: 11px;
+    }
+    .w-day.done {
+      background: #F6F3EC;
+      color: var(--forest);
+      font-weight: 800;
+    }
+    .w-day.today {
+      border: 1.5px solid #E8B86B;
+    }
+
+    /* 達成一組習慣金句小卡 */
+    .quote-banner {
+      display: none;
+      background: linear-gradient(135deg, #FBF3E4 0%, #F5E6CC 100%);
+      border: 1px solid #E6CFA8;
+      border-left: 4px solid var(--amber);
       border-radius: 12px;
-      border: 1px solid #F0EBE1;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .quote-banner.show { display: block; }
+    .quote-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #9C6B19;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .quote-text {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    /* 未來目標倒數橫列 */
+    .milestone-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .milestone-row::-webkit-scrollbar { display: none; }
+    .m-card {
+      min-width: 195px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--terracotta);
+      border-radius: 12px;
+      padding: 11px 13px;
+      flex-shrink: 0;
+    }
+
+    /* 習慣卡片 */
+    .h-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      box-shadow: 0 2px 8px rgba(30,36,33,0.02);
+    }
+    .h-card.checked {
+      background: #FAF9F6;
+      border-color: #DCD7CA;
+    }
+    .h-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .chk-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--forest);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: transparent;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .h-card.checked .chk-btn {
+      background: var(--forest);
+      color: #fff;
+    }
+    .h-meta-box { flex: 1; cursor: pointer; }
+    .h-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .h-card.checked .h-title-text {
+      text-decoration: line-through;
+      color: var(--ink-mute);
+    }
+    .badge-pill {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+    .badge-goal-met {
+      background: var(--amber-soft);
+      color: #9C6B19;
+    }
+    .badge-quit {
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+    }
+    .h-subline {
+      font-size: 11.5px;
+      color: var(--ink-sub);
+      margin-top: 3px;
+    }
+    .stack-hint {
+      font-size: 11px;
+      color: var(--slate);
+      margin-top: 3px;
+    }
+
+    /* 展開式進度、心得與阻力標籤抽屜 */
+    .h-detail-drawer {
+      display: none;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+    }
+    .h-detail-drawer.open { display: block; }
+    .last-prog-box {
+      background: var(--forest-soft);
+      color: var(--forest);
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .inp {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      background: var(--bg-canvas);
+      color: var(--ink);
+    }
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 7px 0;
+    }
+    .r-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink-sub);
+      cursor: pointer;
+    }
+    .r-tag.active {
+      background: var(--forest);
+      color: #fff;
+      border-color: var(--forest);
+    }
+
+    /* Action Items 待辦清單 */
+    .todo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #F2EFE8;
+      font-size: 13px;
+    }
+    .todo-item:last-child { border-bottom: none; }
+
+    /* 全景月曆（可切換過去與未來） */
+    .cal-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+    .cal-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .cal-wk {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-mute);
+      padding-bottom: 4px;
+    }
+    .cal-cell {
+      min-height: 46px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--bg-canvas);
+      padding: 4px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      cursor: pointer;
+    }
+    .cal-cell.selected {
+      border-color: var(--forest);
+      background: var(--forest-soft);
+    }
+    .cal-num { font-size: 11.5px; font-weight: 600; }
+    .cal-icons {
+      display: flex;
+      flex-wrap: wrap;
       justify-content: center;
-      font-size: 12px;
-      cursor: pointer;
-      background: #FAF8F5;
+      gap: 2px;
+      margin-top: 2px;
+      font-size: 10px;
     }
-    .cal-day.selected { border: 2px solid var(--avocado); background: #EFF5F1; font-weight: 800; }
-    .cal-dots { display: flex; gap: 2px; margin-top: 3px; font-size: 10px; }
-
-    /* 聊天室 */
-    .chat-box { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
-    .msg { max-width: 85%; padding: 12px 14px; border-radius: 18px; font-size: 13px; line-height: 1.5; }
-    .msg-ai { background: #fff; border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
-    .msg-user { background: var(--avocado); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip {
-      background: var(--sand);
-      border: 1px solid #DFD6C5;
-      color: var(--avocado-dark);
-      padding: 6px 12px;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .rx-card {
-      background: #F6F9F7;
-      border: 1.5px solid var(--avocado);
-      border-radius: 16px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-    .map-btn {
-      display: inline-block;
-      margin-top: 8px;
-      background: var(--terracotta);
-      color: #fff;
-      text-decoration: none;
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
+    .cal-todo-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 1px;
+      background: var(--amber);
+      margin-top: 2px;
     }
 
-    /* 筆記牆 */
-    .note-card {
-      background: #fff;
+    /* 感恩與高自制力復盤空間（Journal） */
+    .journal-card {
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 15px;
       margin-bottom: 12px;
     }
-    .tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 99px;
-      background: var(--sand);
-      color: var(--avocado-dark);
-      margin-bottom: 8px;
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
     }
-    .quote { font-weight: 800; font-size: 14px; color: #2D3436; margin-bottom: 6px; }
-    .highlight-mark { background: linear-gradient(transparent 55%, #F9E79F 55%); }
 
-    /* 底部導覽列 */
+    /* 好友共好圈（MIMOR 專屬好友碼） */
+    .friend-code-box {
+      background: linear-gradient(135deg, var(--slate-soft) 0%, #DCE7EE 100%);
+      border: 1px solid #C5D5E0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    /* 聊天室 */
+    .chat-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .msg { max-width: 85%; padding: 11px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+    .msg-ai { background: var(--bg-card); border: 1px solid var(--border); align-self: flex-start; }
+    .msg-u { background: var(--forest); color: #fff; align-self: flex-end; }
+
+    /* 純圖示底部導覽列（5 個精緻 SVG 圖標，無文字） */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       width: 100%;
-      max-width: 414px;
-      background: rgba(255,255,255,0.96);
-      backdrop-filter: blur(10px);
+      max-width: 425px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
-      padding: 8px 0 12px;
-      z-index: 30;
+      padding: 12px 0 16px;
+      z-index: 40;
     }
-    .nav-btn {
+    .nav-icon-btn {
       background: none;
       border: none;
+      width: 44px;
+      height: 36px;
+      border-radius: 10px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      color: #888;
+      justify-content: center;
+      color: var(--ink-mute);
       cursor: pointer;
+      transition: all 0.2s;
     }
-    .nav-btn.active { color: var(--avocado); font-weight: 800; }
-    .nav-icon { font-size: 18px; }
+    .nav-icon-btn.active {
+      background: var(--forest-soft);
+      color: var(--forest);
+    }
+    .nav-icon-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2;
+    }
 
     /* 彈窗 Modal */
-    .modal-backdrop {
+    .modal-bg {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.45);
-      z-index: 50;
+      background: rgba(30, 36, 33, 0.5);
+      z-index: 60;
       align-items: flex-end;
       justify-content: center;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-sheet {
+    .modal-bg.open { display: flex; }
+    .modal-card {
       width: 100%;
-      max-width: 414px;
-      background: var(--cream);
-      border-top-left-radius: 26px;
-      border-top-right-radius: 26px;
-      padding: 22px 20px 30px;
+      max-width: 425px;
+      background: var(--bg-canvas);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 20px 20px 28px;
       max-height: 88vh;
       overflow-y: auto;
     }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: #555; margin-bottom: 5px; }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid #DDD5C7;
-      font-size: 13px;
-      background: #fff;
-    }
+    .f-group { margin-bottom: 11px; }
+    .f-group label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-sub); margin-bottom: 4px; }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- 頂部列 -->
-    <div class="topbar">
+    <!-- 頂部品牌欄 -->
+    <header class="topbar">
       <div class="brand">
-        <span style="font-size:20px;">🌱</span>
-        <span class="brand-main">MIMOR</span>
-        <span class="brand-sub">me more</span>
+        <span class="brand-logo">MIMOR</span>
+        <span class="brand-tag">me more</span>
       </div>
-      <button class="btn-add" onclick="openModal('addModal')">+ 設定目標</button>
-    </div>
+      <div class="top-actions">
+        <button class="btn-ghost" onclick="openModal('milestoneModal')">+ 目標倒數</button>
+        <button class="btn-primary" onclick="openModal('habitModal')">+ 新增習慣</button>
+      </div>
+    </header>
 
-    <!-- 主內容 -->
-    <div class="content">
-      <!-- 1. 首頁 -->
-      <div id="page-home" class="tab-page active">
-        <div class="plant-card">
-          <div class="plant-icon" id="plantEmoji">🌿</div>
-          <div style="flex:1;">
-            <div style="font-size:12px; opacity:0.9;">零罪惡感陪伴・累積小勝利</div>
-            <div style="font-size:17px; font-weight:900; margin-top:2px;">已陪伴你成長 <span id="totalWins">6</span> 次</div>
-            <div class="progress-bar-bg">
-              <div class="progress-bar-fill" id="plantBar" style="width: 60%;"></div>
+    <!-- 主內容區 -->
+    <main class="main-area">
+      <!-- 1. 今日執行視圖（Today） -->
+      <section id="view-today" class="view active">
+        <!-- 本週進度視覺化總覽 -->
+        <div class="weekly-hero">
+          <div class="weekly-top">
+            <div>
+              <div style="font-size:11px; opacity:0.85; letter-spacing:0.06em;">WEEKLY MOMENTUM｜本週執行熱度</div>
+              <div style="font-size:17px; font-weight:800; margin-top:2px;" id="weeklySummaryText">本週已累積 5 天自律節奏</div>
             </div>
+            <div style="font-family:var(--font-serif); font-size:24px; font-weight:700;" id="todayScoreBadge">1/3</div>
+          </div>
+          <div class="week-dots" id="weekDotsGrid"></div>
+        </div>
+
+        <!-- 達成一組習慣時彈出並駐留的金句小卡 -->
+        <div class="quote-banner" id="quoteBanner">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="quote-badge" id="quoteBannerTitle">🏆 週期目標達成解鎖</div>
+            <button style="background:none; border:none; font-size:12px; color:#9C6B19; cursor:pointer;" onclick="document.getElementById('quoteBanner').classList.remove('show')">✕</button>
+          </div>
+          <div class="quote-text" id="quoteBannerText">「造就成功的不是巨變，而是每天 1% 的微小改善。」—《原子習慣》</div>
+        </div>
+
+        <!-- 可開闔 1：未來關鍵目標倒數 -->
+        <div class="accordion-header" onclick="toggleAcc('acc-milestones', this)">
+          <span class="accordion-title">UPCOMING MILESTONES｜未來目標倒數</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body" id="acc-milestones">
+          <div class="milestone-row" id="milestoneContainer"></div>
+        </div>
+
+        <!-- 可開闔 2：今日微習慣清單 -->
+        <div class="accordion-header" onclick="toggleAcc('acc-habits', this)">
+          <span class="accordion-title">DAILY & WEEKLY HABITS｜今日習慣（點擊文字填寫進度與心得）</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body" id="acc-habits">
+          <div id="habitContainer"></div>
+        </div>
+
+        <!-- 可開闔 3：單次待辦事項（連動月曆） -->
+        <div class="accordion-header" onclick="toggleAcc('acc-todos', this)">
+          <span class="accordion-title">ACTION ITEMS｜單次待辦事項</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body" id="acc-todos">
+          <div class="todo-card">
+            <div style="display:flex; gap:6px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+              <input id="todoTextInp" class="inp" type="text" placeholder="新增待辦項目..." style="flex:1.4;" />
+              <input id="todoDateInp" class="inp" type="date" value="2026-12-17" style="flex:1;" />
+              <button class="btn-primary" onclick="addActionItem()">加入</button>
+            </div>
+            <div id="todoContainer"></div>
           </div>
         </div>
-        <div id="habitList"></div>
-      </div>
+      </section>
 
-      <!-- 2. 月曆 -->
-      <div id="page-calendar" class="tab-page">
-        <h3 style="font-size:16px; font-weight:900; margin-bottom:10px;">📅 2026 年 12 月・整合追蹤月曆</h3>
-        <div class="cal-grid" id="calendarGrid"></div>
-        <div id="dayDetailBox" class="habit-card">
-          <div style="font-size:13px; font-weight:800; color:var(--avocado); margin-bottom:6px;">點擊上方日期查看當天紀錄</div>
-          <div style="font-size:12px; color:#666;">所有 AI 教練處方與自訂目標的彩色記號都會自動匯整於此。</div>
+      <!-- 2. 全景月曆與分類總覽（Calendar） -->
+      <section id="view-calendar" class="view">
+        <div class="cal-nav">
+          <button class="btn-ghost" onclick="changeMonth(-1)">◀ 上個月</button>
+          <span class="cal-title" id="calMonthTitle">December 2026</span>
+          <button class="btn-ghost" onclick="changeMonth(1)">下個月 ▶</button>
         </div>
-      </div>
 
-      <!-- 3. 教練 -->
-      <div id="page-chat" class="tab-page">
-        <div class="chat-box" id="chatBox">
+        <div class="cal-grid" id="calGrid"></div>
+
+        <!-- 當日完成習慣與 Action Item 明細 -->
+        <div class="journal-card" id="calDayDetail"></div>
+
+        <!-- 可開闔：所有習慣養成分類庫 -->
+        <div class="accordion-header" onclick="toggleAcc('acc-cat-dir', this)">
+          <span class="accordion-title">HABIT CATEGORIES｜習慣養成分類總覽</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body" id="acc-cat-dir">
+          <div id="catDirectoryContainer"></div>
+        </div>
+      </section>
+
+      <!-- 3. 靜心復盤與感恩日記（Journal） -->
+      <section id="view-journal" class="view">
+        <div class="journal-card" style="border-top: 3px solid var(--amber);">
+          <div style="font-size:11px; font-weight:700; color:var(--amber); letter-spacing:0.06em;">SELF-MASTERY & GRATITUDE｜心智校準與感恩</div>
+          <div style="font-size:15px; font-weight:800; margin:4px 0 12px;">高自律者的心理能量補給站</div>
+
+          <div class="f-group">
+            <label>1. 今日能量與專注度自評（1–10 分）</label>
+            <div class="slider-row">
+              <input type="range" id="energySlider" min="1" max="10" value="8" style="flex:1; accent-color:var(--forest);" oninput="document.getElementById('energyVal').textContent = this.value + ' / 10'" />
+              <strong id="energyVal" style="color:var(--forest); font-size:13px;">8 / 10</strong>
+            </div>
+          </div>
+
+          <div class="f-group">
+            <label>2. 今天值得感謝的一件小事 / 自我肯定</label>
+            <input id="gratitudeInp" class="inp" type="text" placeholder="例：感謝自己下班很累還是完成了 15 分鐘超慢跑" />
+          </div>
+
+          <div class="f-group">
+            <label>3. 明日最關鍵的一項自律意圖（Top Intention）</label>
+            <input id="intentionInp" class="inp" type="text" placeholder="例：早上起床先喝滿 500cc 溫水再看手機" />
+          </div>
+
+          <button class="btn-primary" style="width:100%; padding:10px;" onclick="saveJournalEntry()">儲存今日心智紀錄</button>
+        </div>
+
+        <div class="accordion-header" onclick="toggleAcc('acc-journal-hist', this)">
+          <span class="accordion-title">PAST REFLECTIONS｜歷史感恩與狀態紀錄</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body" id="acc-journal-hist">
+          <div id="journalHistoryList"></div>
+        </div>
+      </section>
+
+      <!-- 4. AI 行為科學教練（Coach） -->
+      <section id="view-coach" class="view">
+        <div class="chat-list" id="coachChatList">
           <div class="msg msg-ai">
-            嗨！我是你的 <strong>MIMOR 微習慣教練</strong> 🌱<br>
-            不用靠意志力硬撐，告訴我你最近想改善什麼困擾，我們一起拆解成 2 分鐘就能開始的小步子：
-            <div class="chip-row">
-              <button class="chip" onclick="sendPreset('最近常常便秘，外食很少吃菜')">最近常常便秘</button>
-              <button class="chip" onclick="sendPreset('想開始跑步減脂但怕傷膝蓋')">想開始跑步</button>
-              <button class="chip" onclick="sendPreset('晚上總是滑手機熬夜睡不著')">想戒掉熬夜</button>
+            你好，我是 <strong>MIMOR 行為設計教練</strong>。<br>
+            無論你想建立「習慣堆疊鏈」還是「戒除壞習慣」，告訴我你目前遇到的阻礙，我們一起拆解成 2 分鐘最小行動：
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+              <button class="btn-ghost" onclick="askCoachPreset('外食族排便不順想改善')">外食排便不順</button>
+              <button class="btn-ghost" onclick="askCoachPreset('想戒掉晚上滑手機熬夜的壞習慣')">戒除睡前滑手機</button>
+              <button class="btn-ghost" onclick="askCoachPreset('備戰 12/31 路跑但下班容易偷懶')">建立下班跑步儀式</button>
             </div>
           </div>
         </div>
         <div style="display:flex; gap:8px;">
-          <input id="chatInput" type="text" placeholder="輸入困擾或目標..." style="flex:1; padding:10px 12px; border-radius:14px; border:1px solid #DDD5C7; font-size:13px;" />
-          <button class="btn-add" style="border-radius:14px; padding:0 16px;" onclick="handleChatSend()">送出</button>
+          <input id="coachTextInp" class="inp" type="text" placeholder="輸入困擾或想設計的習慣..." style="flex:1;" />
+          <button class="btn-primary" onclick="sendCoachChat()">傳送</button>
         </div>
-      </div>
+      </section>
 
-      <!-- 4. 筆記 -->
-      <div id="page-notes" class="tab-page">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h3 style="font-size:16px; font-weight:900;">📚 30 本經典科學靈感牆</h3>
-          <span style="font-size:11px; color:var(--terracotta); font-weight:700;">點擊可劃線收藏</span>
-        </div>
-        <div id="notesList"></div>
-      </div>
-
-      <!-- 5. 共好 -->
-      <div id="page-community" class="tab-page">
-        <div class="habit-card" style="border:1.5px solid var(--avocado);">
+      <!-- 5. MIMOR 好友監督圈（Circle） -->
+      <section id="view-circle" class="view">
+        <div class="friend-code-box">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <div>
-              <div style="font-weight:900; font-size:15px;">💬 LINE 帳號連結與月曆共享</div>
-              <div style="font-size:12px; color:#666; margin-top:2px;" id="lineStatusText">尚未連結 LINE・可自選公開項目</div>
+              <div style="font-size:11px; font-weight:700; color:var(--slate);">MY MIMOR ID｜我的專屬好友碼</div>
+              <div style="font-family:var(--font-serif); font-size:22px; font-weight:700; color:var(--ink); letter-spacing:0.08em; margin-top:2px;">MIMOR-8842</div>
             </div>
-            <button class="btn-add" id="lineConnectBtn" onclick="toggleLineConnect()">連結 LINE</button>
+            <button class="btn-primary" style="background:var(--slate);" onclick="copyMyCode()">複製好友碼</button>
           </div>
-          <div id="shareConfigBox" style="margin-top:12px; padding-top:12px; border-top:1px dashed #E0D8C8;">
-            <div style="font-size:12px; font-weight:700; margin-bottom:8px;">勾選要與小隊共享的習慣月曆（未勾選保持私密）：</div>
-            <div id="shareCheckboxes"></div>
-            <a id="lineShareLink" href="https://line.me/R/msg/text/?%E4%B8%80%E8%B5%B7%E4%BE%86%20MIMOR%20%E7%94%A8%202%20%E5%88%86%E9%90%98%E5%BE%AE%E7%BF%92%E6%85%A3%E9%81%87%E8%A6%8B%E6%9B%B4%E5%A5%BD%E7%9A%84%E8%87%AA%E5%B7%B1%EF%BC%81" target="_blank" class="map-btn" style="background:#06C755; width:100%; text-align:center; margin-top:10px;">
-              透過 LINE 邀請朋友加入共好小隊
-            </a>
+          <div style="display:flex; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(74,107,130,0.2);">
+            <input id="friendCodeInp" class="inp" type="text" placeholder="輸入朋友的 MIMOR 好友碼（如 MIMOR-3091）" style="flex:1;" />
+            <button class="btn-primary" onclick="addFriendByCode()">加好友</button>
           </div>
         </div>
 
-        <h4 style="font-size:14px; font-weight:800; margin:14px 0 8px;">🌿 7 天微習慣共好小隊</h4>
-        <div class="habit-card" style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <div style="font-weight:800; font-size:14px;">小芸・每日溫水 1500cc</div>
-            <div style="font-size:12px; color:var(--avocado);">本週完成：💧💧💧💧⚪ (4/5)</div>
-          </div>
-          <button class="btn-lite" style="flex:none;" onclick="cheerFriend('小芸')">遞水杯 💧</button>
+        <div class="accordion-header" onclick="toggleAcc('acc-friends', this)">
+          <span class="accordion-title">ACCOUNTABILITY PARTNERS｜互相監督好友清單</span>
+          <span class="accordion-arrow">▼</span>
         </div>
-        <div class="habit-card" style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <div style="font-weight:800; font-size:14px;">阿凱・超慢跑 20 分鐘</div>
-            <div style="font-size:12px; color:var(--terracotta);">本週完成：🏃🏃⚪ (2/3)</div>
-          </div>
-          <button class="btn-lite" style="flex:none;" onclick="cheerFriend('阿凱')">拍拍鼓勵 👏</button>
+        <div class="accordion-body" id="acc-friends">
+          <div id="friendsContainer"></div>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
 
-    <!-- 底部導覽列 -->
-    <div class="bottom-nav">
-      <button class="nav-btn active" onclick="switchTab('home', this)"><span class="nav-icon">🌱</span>首頁</button>
-      <button class="nav-btn" onclick="switchTab('calendar', this)"><span class="nav-icon">📅</span>月曆</button>
-      <button class="nav-btn" onclick="switchTab('chat', this)"><span class="nav-icon">🩺</span>教練</button>
-      <button class="nav-btn" onclick="switchTab('notes', this)"><span class="nav-icon">📚</span>筆記</button>
-      <button class="nav-btn" onclick="switchTab('community', this)"><span class="nav-icon">🤝</span>共好</button>
-    </div>
+    <!-- 純圖示底部導覽列（5 個精緻 SVG 圖標，無文字） -->
+    <nav class="bottom-nav">
+      <!-- 1. 今日執行 -->
+      <button class="nav-icon-btn active" onclick="switchView('today', this)" title="今日">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+      </button>
+      <!-- 2. 全景月曆 -->
+      <button class="nav-icon-btn" onclick="switchView('calendar', this)" title="月曆">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+      </button>
+      <!-- 3. 感恩與心智復盤 -->
+      <button class="nav-icon-btn" onclick="switchView('journal', this)" title="感恩日記">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+      </button>
+      <!-- 4. AI 行為教練 -->
+      <button class="nav-icon-btn" onclick="switchView('coach', this)" title="AI 教練">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </button>
+      <!-- 5. 好友監督圈 -->
+      <button class="nav-icon-btn" onclick="switchView('circle', this)" title="好友圈">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </button>
+    </nav>
   </div>
 
-  <!-- 打卡紀錄抽屜 -->
-  <div id="checkinModal" class="modal-backdrop">
-    <div class="modal-sheet">
-      <h3 id="checkinTitle" style="font-size:17px; font-weight:900; margin-bottom:10px;">完成微習慣打卡</h3>
-      <div class="last-badge">
-        上一次進度：<strong id="checkinLastProgress" style="color:var(--avocado);">尚無紀錄</strong>
+  <!-- 自訂分鐘計時器 Modal（附響鈴音效） -->
+  <div id="timerModal" class="modal-bg">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:13px; color:var(--forest);" id="timerTitle">專注計時器</strong>
+        <button class="btn-ghost" onclick="closeTimerModal()">關閉</button>
       </div>
-      <div class="field">
-        <label>本次進度（自由輸入，如 1200cc / 跑 3km / 讀到第 85 頁）</label>
-        <input id="checkinProgressInput" type="text" placeholder="輸入本次成果..." />
-      </div>
-      <div class="field">
-        <label>動作組數或心得筆記（選填）</label>
-        <textarea id="checkinNoteInput" rows="2" placeholder="記錄今天身體的感覺或動作細節..."></textarea>
-      </div>
-      <div class="btn-row">
-        <button class="btn-lite" onclick="closeModal('checkinModal')">取消</button>
-        <button class="btn-done" onclick="submitCheckin()">確認完成並領取知識卡</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 新增目標彈窗 -->
-  <div id="addModal" class="modal-backdrop">
-    <div class="modal-sheet">
-      <h3 style="font-size:17px; font-weight:900; margin-bottom:12px;">✨ 設定新微習慣目標</h3>
-      <div class="field">
-        <label>習慣名稱</label>
-        <input id="newTitle" type="text" placeholder="例如：有氧超慢跑、每天喝水" />
+      <div style="font-family:var(--font-serif); font-size:54px; font-weight:700; text-align:center; margin:16px 0;" id="timerClock">15:00</div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:14px;">
+        <input id="customMinInp" class="inp" type="number" min="1" max="180" value="15" placeholder="自訂分鐘數" style="flex:1;" />
+        <button class="btn-ghost" onclick="applyCustomMinutes()">設定分鐘</button>
+        <button class="btn-ghost" onclick="playChimeSound()">🔔 試聽鈴聲</button>
       </div>
       <div style="display:flex; gap:8px;">
-        <div class="field" style="flex:1;">
-          <label>週期</label>
-          <select id="newFreq">
-            <option value="每天">每天</option>
-            <option value="每週" selected>每週</option>
-            <option value="每月">每月</option>
-            <option value="每年">每年</option>
-          </select>
-        </div>
-        <div class="field" style="flex:1;">
-          <label>目標次數</label>
-          <input id="newTarget" type="number" value="3" min="1" />
-        </div>
-      </div>
-      <div class="field">
-        <label>今天太累降級版（30 秒保底行動）</label>
-        <input id="newFallback" type="text" placeholder="例如：把跑鞋擺到玄關＋伸展 30 秒" />
-      </div>
-      <div class="field">
-        <label>每日提醒時間（選填）</label>
-        <input id="newReminder" type="time" value="20:30" />
-      </div>
-      <div class="btn-row">
-        <button class="btn-lite" onclick="closeModal('addModal')">取消</button>
-        <button class="btn-done" onclick="saveNewHabit()">儲存目標</button>
+        <button class="btn-ghost" style="flex:1; padding:11px;" id="timerStartBtn" onclick="toggleTimer()">開始計時</button>
+        <button class="btn-primary" style="flex:1.2; padding:11px;" onclick="completeTimerHabit()">完成並記錄時長</button>
       </div>
     </div>
   </div>
 
-  <!-- 心理登月知識彈窗 -->
-  <div id="knowledgeModal" class="modal-backdrop">
-    <div class="modal-sheet" style="text-align:center;">
-      <div style="font-size:32px; margin-bottom:6px;">✨</div>
-      <div style="font-size:12px; font-weight:800; color:var(--terracotta);" id="kBookTitle">《原子習慣》</div>
-      <h3 style="font-size:16px; font-weight:900; margin:8px 0;" id="kQuote">「造就成功的不是巨變，而是每天 1% 的微小改善。」</h3>
-      <p style="font-size:13px; color:#555; line-height:1.6; margin-bottom:16px;" id="kTip">大腦喜歡即時的成就回饋，你剛剛完成的這一步正在強化神經迴路！</p>
-      <div class="btn-row">
-        <button class="btn-lite" onclick="bookmarkCurrentKnowledge()">🖍️ 劃線收藏</button>
-        <button class="btn-done" onclick="closeModal('knowledgeModal')">收下能量</button>
+  <!-- 建立新習慣 Modal（雙數字週期＋自建分類＋堆疊鏈＋好/壞習慣） -->
+  <div id="habitModal" class="modal-bg">
+    <div class="modal-card">
+      <div style="font-weight:800; font-size:16px; margin-bottom:12px;">建立自律習慣</div>
+
+      <div class="f-group">
+        <label>習慣類型</label>
+        <select id="hModeInp">
+          <option value="build">✨ 建立好習慣（正向累積）</option>
+          <option value="quit">🛡️ 戒除壞習慣（反向克制）</option>
+        </select>
+      </div>
+
+      <div class="f-group">
+        <label>習慣名稱與代表圖示（Icon）</label>
+        <div style="display:flex; gap:6px;">
+          <input id="hIconInp" class="inp" type="text" value="🏃" style="width:54px; text-align:center;" />
+          <input id="hNameInp" class="inp" type="text" placeholder="例：超慢跑、戒含糖手搖飲" style="flex:1;" />
+        </div>
+      </div>
+
+      <div class="f-group">
+        <label>自訂頻率（可自由輸入數字與週期）</label>
+        <div style="display:flex; align-items:center; gap:6px; font-size:13px;">
+          <span>每</span>
+          <input id="hPeriodNumInp" class="inp" type="number" min="1" value="1" style="width:60px;" />
+          <select id="hPeriodUnitInp" class="inp" style="width:76px;">
+            <option value="日">日</option>
+            <option value="週" selected>週</option>
+            <option value="月">月</option>
+            <option value="年">年</option>
+          </select>
+          <span>完成</span>
+          <input id="hTargetNumInp" class="inp" type="number" min="1" value="3" style="width:60px;" />
+          <span>次</span>
+        </div>
+      </div>
+
+      <div class="f-group">
+        <label>習慣分類（可選擇或直接新增自訂分類與顏色）</label>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <select id="hCatSelect" class="inp" style="flex:1;"></select>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input id="newCatNameInp" class="inp" type="text" placeholder="新增分類名稱..." style="flex:1;" />
+          <input id="newCatColorInp" type="color" value="#4A6B82" style="width:44px; height:36px; border:none; background:none;" />
+          <button class="btn-ghost" onclick="addCustomCategory()">+ 新增分類</button>
+        </div>
+      </div>
+
+      <div class="f-group">
+        <label>習慣堆疊鏈（Habit Stacking｜選填）</label>
+        <input id="hStackInp" class="inp" type="text" placeholder="例：當「下班回到家換下外出服」後 ➔ 立刻執行" />
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn-ghost" style="flex:1; padding:10px;" onclick="closeModal('habitModal')">取消</button>
+        <button class="btn-primary" style="flex:1.2; padding:10px;" onclick="saveNewHabit()">建立習慣</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增目標倒數 Modal -->
+  <div id="milestoneModal" class="modal-bg">
+    <div class="modal-card">
+      <div style="font-weight:800; font-size:16px; margin-bottom:12px;">新增未來目標倒數</div>
+      <div class="f-group">
+        <label>目標名稱</label>
+        <input id="mTitleInp" class="inp" type="text" placeholder="例：12/31 跨年 10K 馬拉松" />
+      </div>
+      <div class="f-group">
+        <label>目標日期</label>
+        <input id="mDateInp" class="inp" type="date" value="2026-12-31" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-ghost" style="flex:1; padding:10px;" onclick="closeModal('milestoneModal')">取消</button>
+        <button class="btn-primary" style="flex:1.2; padding:10px;" onclick="saveMilestone()">加入倒數</button>
       </div>
     </div>
   </div>
 
   <script>
-    const knowledgeDB = [
-      { id: 1, book: "《原子習慣》", cat: "行為設計", quote: "習慣必須先標準化，才能最佳化。", tip: "先建立「每天都有出現」的身分認同，比一次做很久更重要。", saved: true },
-      { id: 2, book: "《自律神經超圖解》", cat: "生理科學", quote: "早晨補水與日照能溫和喚醒副交感與交感神經平衡。", tip: "喝下一杯溫水能啟動胃結腸反射，幫助腸道自然蠕動順暢。", saved: false },
-      { id: 3, book: "《微習慣》", cat: "行為設計", quote: "小到不可能失敗的行動，大腦就不會啟動抗拒機制。", tip: "當目標縮小到只要 30 秒，意志力消耗幾乎為零。", saved: true },
-      { id: 4, book: "《自我接納的力量》", cat: "情緒接納", quote: "偶爾中斷不是失敗，對自己溫柔才能走得長遠。", tip: "放下完美主義，使用降級模式守住連續感就是最大的勝利。", saved: false },
-      { id: 5, book: "《為什麼要睡覺？》", cat: "生理科學", quote: "睡眠是大腦清理代謝廢物與鞏固記憶的黃金修復期。", tip: "睡前 30 分鐘遠離藍光，能讓褪黑激素順利分泌。", saved: false }
+    // 經典金句庫（完成一組習慣目標時解鎖）
+    const masteryQuotes = [
+      "「你每一次的行動，都是在為你想成為的那個人投票。」—《原子習慣》",
+      "「自律不是限制自由，而是給你掌控人生的最高自由。」",
+      "「標準化之前不要急著最佳化；連續達標就是最強的複利。」",
+      "「真正的強大，是在疲憊時依然能守住最小底線的溫柔堅定。」"
+    ];
+
+    let categories = [
+      { name: "健康節律", color: "#2E5244" },
+      { name: "體能訓練", color: "#C86D51" },
+      { name: "專注成長", color: "#4A6B82" }
+    ];
+
+    let resistanceTags = ["#順暢無痛", "#狀態極佳", "#微累硬撐", "#環境干擾", "#時間壓縮"];
+
+    let milestones = [
+      { id: "m1", dateStr: "12/31", title: "跨年 10K 馬拉松完賽", daysLeft: 14 },
+      { id: "m2", dateStr: "01/20", title: "Q1 資產與投資組合複盤", daysLeft: 34 }
     ];
 
     let habits = [
-      { id: "h1", title: "💧 溫水補充計畫", icon: "💧", freq: "每天", target: 1, done: 1, fallback: "喝 3 口溫開水", reminder: "09:30", shared: true },
-      { id: "h2", title: "🏃 有氧超慢跑", icon: "🏃", freq: "每週", target: 3, done: 2, fallback: "換上跑鞋在客廳原地踏步 1 分鐘", reminder: "20:30", shared: true },
-      { id: "h3", title: "📖 睡前靜心閱讀", icon: "📖", freq: "每週", target: 4, done: 2, fallback: "翻開書本讀完 1 段話", reminder: "22:30", shared: false }
+      {
+        id: "h1", mode: "build", icon: "💧", name: "晨間溫水補充",
+        periodNum: 1, periodUnit: "日", targetNum: 1, doneCount: 1,
+        cat: "健康節律", stack: "當「早上刷完牙」後 ➔ 立刻喝 300cc 溫水",
+        checkedToday: true
+      },
+      {
+        id: "h2", mode: "build", icon: "🏃", name: "有氧超慢跑訓練",
+        periodNum: 1, periodUnit: "週", targetNum: 3, doneCount: 2,
+        cat: "體能訓練", stack: "當「下班換下外出服」後 ➔ 穿上跑鞋",
+        checkedToday: false
+      },
+      {
+        id: "h3", mode: "quit", icon: "📵", name: "戒除睡前 1 小時滑手機",
+        periodNum: 1, periodUnit: "週", targetNum: 5, doneCount: 5,
+        cat: "專注成長", stack: "當「晚上 22:30 鬧鐘響」後 ➔ 手機放客廳充電",
+        checkedToday: true
+      }
+    ];
+
+    let todos = [
+      { id: "t1", text: "預約週六下午 1 對 1 皮拉提斯", date: "2026-12-19", done: false },
+      { id: "t2", text: "補充無糖黑豆茶與高纖秋葵", date: "2026-12-17", done: true }
     ];
 
     let logs = [
-      { habitId: "h1", date: "2026-12-12", progress: "1000cc（精神超好！）", note: "早上起床先喝 300cc" },
-      { habitId: "h2", date: "2026-12-12", progress: "超慢跑 25 分鐘 / 步頻 180", note: "微幅前傾膝蓋完全不酸" },
-      { habitId: "h1", date: "2026-12-14", progress: "1350cc", note: "下午茶改喝無咖啡因黑豆茶" },
-      { habitId: "h3", date: "2026-12-14", progress: "讀到第 82 頁 / 剩 168 頁", note: "睡前不滑手機很好睡" },
-      { habitId: "h2", date: "2026-12-15", progress: "超慢跑 30 分鐘 / 坡度 5", note: "流汗很舒壓" }
+      { id: "l1", habitId: "h1", date: "2026-12-15", progress: "1100cc", note: "精神很穩定", rTag: "#順暢無痛" },
+      { id: "l2", habitId: "h2", date: "2026-12-15", progress: "超慢跑 25 分鐘 / 步頻 180", note: "膝蓋完全無負擔", rTag: "#狀態極佳" },
+      { id: "l3", habitId: "h2", date: "2026-12-16", progress: "超慢跑 30 分鐘 / 坡度 5", note: "流汗非常舒壓", rTag: "#順暢無痛" },
+      { id: "l4", habitId: "h1", date: "2026-12-17", progress: "1250cc", note: "比上次多喝 150cc", rTag: "#順暢無痛" },
+      { id: "l5", habitId: "h3", date: "2026-12-17", progress: "成功克制 60 分鐘", note: "改看紙本書 20 頁很好睡", rTag: "#狀態極佳" }
     ];
 
-    let activeHabitId = null;
-    let currentKnowledge = knowledgeDB[0];
-    let selectedDate = "2026-12-15";
-    let lineConnected = false;
+    let journals = [
+      { date: "2026-12-16", energy: 8, gratitude: "感謝自己加班後還是換上跑鞋跑了 30 分鐘", intention: "早上起床先喝溫水再看訊息" }
+    ];
 
-    function renderHome() {
-      const list = document.getElementById("habitList");
-      list.innerHTML = "";
-      habits.forEach(h => {
-        const habitLogs = logs.filter(l => l.habitId === h.id);
-        const lastLog = habitLogs.length ? habitLogs[habitLogs.length - 1].progress : "這是你的第一次紀錄！";
-        const card = document.createElement("div");
-        card.className = "habit-card";
-        card.innerHTML = `
-          <div class="habit-header">
-            <div>
-              <div class="habit-title">${h.title}</div>
-              <div class="habit-meta">${h.freq}目標：${h.done} / ${h.target} 次 ${h.reminder ? `・🔔 ${h.reminder}` : ""}</div>
+    let friends = [
+      { code: "MIMOR-3091", name: "Eric", status: "本週 10K 備戰 3/3 已達標", streak: "本週達標率 100%" },
+      { code: "MIMOR-5518", name: "Claire", status: "戒含糖飲料第 12 天・溫水 5/7", streak: "本週達標率 82%" }
+    ];
+
+    // 月曆狀態（支援切換過去與未來）
+    let viewYear = 2026;
+    let viewMonth = 11; // 0-indexed: 11 = December
+    let selectedCalDate = "2026-12-17";
+
+    // 計時器狀態
+    let activeTimerHabitId = null;
+    let timerSec = 900;
+    let timerHandle = null;
+
+    function getCatColor(catName) {
+      const found = categories.find(c => c.name === catName);
+      return found ? found.color : "#2E5244";
+    }
+
+    function toggleAcc(bodyId, headerEl) {
+      const body = document.getElementById(bodyId);
+      if (!body) return;
+      body.classList.toggle("collapsed");
+      const arrow = headerEl.querySelector(".accordion-arrow");
+      if (arrow) arrow.textContent = body.classList.contains("collapsed") ? "▶" : "▼";
+    }
+
+    function renderTodayView() {
+      // 1. 本週 7 日進度視覺化
+      const weekLabels = ["M", "T", "W", "T", "F", "S", "S"];
+      const weekDates = ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"];
+      const dotsEl = document.getElementById("weekDotsGrid");
+      let activeDays = 0;
+      dotsEl.innerHTML = weekDates.map((dStr, idx) => {
+        const count = logs.filter(l => l.date === dStr).length;
+        if (count > 0) activeDays++;
+        const isToday = dStr === "2026-12-17";
+        return `
+          <div class="w-day ${count > 0 ? "done" : ""} ${isToday ? "today" : ""}">
+            <div style="font-size:10px; opacity:0.8;">${weekLabels[idx]}</div>
+            <div style="margin-top:2px;">${count > 0 ? "✓" : "·"}</div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("weeklySummaryText").textContent = `本週已累積 ${activeDays} 天自律節奏`;
+
+      const checkedNum = habits.filter(h => h.checkedToday).length;
+      document.getElementById("todayScoreBadge").textContent = `${checkedNum}/${habits.length}`;
+
+      // 2. 目標倒數
+      document.getElementById("milestoneContainer").innerHTML = milestones.map(m => `
+        <div class="m-card">
+          <div style="font-size:11px; font-weight:700; color:var(--terracotta);">${m.dateStr} TARGET</div>
+          <div style="font-size:13.5px; font-weight:700; margin:3px 0;">${m.title}</div>
+          <div style="font-size:12px; color:var(--ink-sub);">倒數 <strong style="font-family:var(--font-serif); font-size:18px; color:var(--ink);">${m.daysLeft}</strong> 天</div>
+        </div>
+      `).join("");
+
+      // 3. 今日習慣清單（含雙向進度對照、達標狀態、心得欄與自訂阻力標籤）
+      document.getElementById("habitContainer").innerHTML = habits.map(h => {
+        const hLogs = logs.filter(l => l.habitId === h.id);
+        const lastLog = hLogs.length ? hLogs[hLogs.length - 1] : null;
+        const isGoalMet = h.doneCount >= h.targetNum;
+        const catColor = getCatColor(h.cat);
+        return `
+          <div class="h-card ${h.checkedToday ? "checked" : ""}" style="border-left: 4px solid ${catColor};">
+            <div class="h-row">
+              <button class="chk-btn" onclick="toggleHabitCheck('${h.id}')">✓</button>
+              <div class="h-meta-box" onclick="toggleDetailDrawer('hd-${h.id}')">
+                <div class="h-title-line">
+                  <span>${h.icon}</span>
+                  <span class="h-title-text">${h.name}</span>
+                  ${h.mode === "quit" ? `<span class="badge-pill badge-quit">戒除</span>` : ""}
+                  <span class="badge-pill ${isGoalMet ? "badge-goal-met" : ""}" style="${!isGoalMet ? "background:var(--bg-warm); color:var(--ink-sub);" : ""}">
+                    ${h.doneCount}/${h.targetNum} ${isGoalMet ? "已達標" : `每${h.periodNum}${h.periodUnit}`}
+                  </span>
+                </div>
+                <div class="h-subline">${h.cat} · 累計完成 ${hLogs.length} 次</div>
+                ${h.stack ? `<div class="stack-hint">↳ ${h.stack}</div>` : ""}
+              </div>
+              <button class="btn-ghost" onclick="openTimer('${h.id}')">⏱</button>
             </div>
-            <span style="font-size:20px;">${h.icon}</span>
-          </div>
-          <div class="last-badge">上一次進度：<strong style="color:var(--avocado);">${lastLog}</strong></div>
-          <div class="btn-row">
-            <button class="btn-done" onclick="openCheckin('${h.id}')">✓ 完成打卡</button>
-            <button class="btn-lite" onclick="quickLiteCheckin('${h.id}')">😮‍💨 今天太累降級版</button>
+
+            <!-- 打卡後或點擊展開：進度欄、心得欄與自建阻力標籤 -->
+            <div class="h-detail-drawer" id="hd-${h.id}">
+              <div class="last-prog-box">
+                上一次進度：${lastLog ? `${lastLog.progress}（${lastLog.note || "無心得"}）` : "尚無歷史紀錄"}
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <input id="inp-prog-${h.id}" class="inp" type="text" placeholder="本次進度（例：1300cc、超慢跑 35 分鐘、克制成功）" />
+                <input id="inp-note-${h.id}" class="inp" type="text" placeholder="心得筆記（記錄身體感受或成功關鍵）" />
+              </div>
+              <div class="tag-cloud">
+                ${resistanceTags.map(tg => `<button class="r-tag ${lastLog && lastLog.rTag === tg ? "active" : ""}" onclick="selectRTag('${h.id}', '${tg}', this)">${tg}</button>`).join("")}
+              </div>
+              <div style="display:flex; gap:6px; margin-bottom:8px;">
+                <input id="new-rtag-${h.id}" class="inp" type="text" placeholder="自訂阻力/狀態標籤..." style="flex:1;" />
+                <button class="btn-ghost" onclick="createRTag('${h.id}')">+ 標籤</button>
+              </div>
+              <button class="btn-primary" style="width:100%;" onclick="saveHabitLogDetail('${h.id}')">儲存本次進度與心得</button>
+            </div>
           </div>
         `;
-        list.appendChild(card);
-      });
-      document.getElementById("totalWins").textContent = logs.length;
-      const pct = Math.min(100, (logs.length % 10) * 10 + 20);
-      document.getElementById("plantBar").style.width = pct + "%";
-      document.getElementById("plantEmoji").textContent = logs.length >= 8 ? "🌸" : logs.length >= 5 ? "🌿" : "🌱";
-    }
+      }).join("");
 
-    function openCheckin(id) {
-      activeHabitId = id;
-      const h = habits.find(item => item.id === id);
-      const habitLogs = logs.filter(l => l.habitId === id);
-      document.getElementById("checkinTitle").textContent = `打卡：${h.title}`;
-      document.getElementById("checkinLastProgress").textContent = habitLogs.length ? habitLogs[habitLogs.length - 1].progress : "尚無紀錄";
-      document.getElementById("checkinProgressInput").value = "";
-      document.getElementById("checkinNoteInput").value = "";
-      openModal("checkinModal");
-    }
-
-    function submitCheckin() {
-      const h = habits.find(item => item.id === activeHabitId);
-      const prog = document.getElementById("checkinProgressInput").value.trim() || "完成標準微習慣！";
-      const note = document.getElementById("checkinNoteInput").value.trim() || "穩定累積中";
-      logs.push({ habitId: h.id, date: "2026-12-15", progress: prog, note: note });
-      h.done += 1;
-      closeModal("checkinModal");
-      renderHome();
-      triggerKnowledgePopup();
-    }
-
-    function quickLiteCheckin(id) {
-      const h = habits.find(item => item.id === id);
-      logs.push({ habitId: h.id, date: "2026-12-15", progress: `降級保底版：${h.fallback}`, note: "累了也溫柔守住連續感" });
-      h.done += 1;
-      renderHome();
-      triggerKnowledgePopup();
-    }
-
-    function triggerKnowledgePopup() {
-      currentKnowledge = knowledgeDB[Math.floor(Math.random() * knowledgeDB.length)];
-      document.getElementById("kBookTitle").textContent = currentKnowledge.book;
-      document.getElementById("kQuote").textContent = `「${currentKnowledge.quote}」`;
-      document.getElementById("kTip").textContent = currentKnowledge.tip;
-      openModal("knowledgeModal");
-    }
-
-    function bookmarkCurrentKnowledge() {
-      currentKnowledge.saved = true;
-      renderNotes();
-      closeModal("knowledgeModal");
-    }
-
-    function saveNewHabit() {
-      const title = document.getElementById("newTitle").value.trim();
-      if (!title) return;
-      habits.push({
-        id: "h" + Date.now(),
-        title: "✨ " + title,
-        icon: "✨",
-        freq: document.getElementById("newFreq").value,
-        target: parseInt(document.getElementById("newTarget").value) || 1,
-        done: 0,
-        fallback: document.getElementById("newFallback").value.trim() || "執行 30 秒極小版本",
-        reminder: document.getElementById("newReminder").value,
-        shared: true
-      });
-      closeModal("addModal");
-      renderHome();
-      renderShareConfig();
-    }
-
-    function renderCalendar() {
-      const grid = document.getElementById("calendarGrid");
-      const days = ["日", "一", "二", "三", "四", "五", "六"];
-      grid.innerHTML = days.map(d => `<div class="cal-head">${d}</div>`).join("");
-      // 2026/12/1 為週二，補 2 個空白格
-      for (let b = 0; b < 2; b++) grid.innerHTML += `<div></div>`;
-      for (let d = 1; d <= 31; d++) {
-        const dateStr = `2026-12-${String(d).padStart(2, "0")}`;
-        const dayLogs = logs.filter(l => l.date === dateStr);
-        const icons = dayLogs.map(l => {
-          const h = habits.find(item => item.id === l.habitId);
-          return h ? h.icon : "🌱";
-        }).slice(0, 3).join("");
-        const selClass = dateStr === selectedDate ? "selected" : "";
-        grid.innerHTML += `
-          <div class="cal-day ${selClass}" onclick="selectCalDay('${dateStr}')">
-            <span>${d}</span>
-            <div class="cal-dots">${icons}</div>
+      // 4. Action Items 單次待辦
+      document.getElementById("todoContainer").innerHTML = todos.map(t => `
+        <div class="todo-item">
+          <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="toggleTodoItem('${t.id}')">
+            <input type="checkbox" ${t.done ? "checked" : ""} />
+            <span style="${t.done ? "text-decoration:line-through; color:var(--ink-mute);" : ""}">${t.text}</span>
           </div>
-        `;
-      }
-      selectCalDay(selectedDate);
-    }
-
-    function selectCalDay(dateStr) {
-      selectedDate = dateStr;
-      const dayLogs = logs.filter(l => l.date === dateStr);
-      const box = document.getElementById("dayDetailBox");
-      if (!dayLogs.length) {
-        box.innerHTML = `<div style="font-size:13px; font-weight:800;">${dateStr}</div><div style="font-size:12px; color:#777; margin-top:4px;">這天好好休息了，沒有紀錄也沒關係 🌱</div>`;
-        return;
-      }
-      box.innerHTML = `<div style="font-size:13px; font-weight:800; color:var(--avocado); margin-bottom:8px;">${dateStr} 完成足跡（共 ${dayLogs.length} 項）</div>` +
-        dayLogs.map(l => {
-          const h = habits.find(item => item.id === l.habitId);
-          return `<div style="padding:8px 0; border-top:1px solid #F0EBE1; font-size:12px;">
-            <strong>${h ? h.title : "微習慣"}</strong>：${l.progress}<br>
-            <span style="color:#777;">筆記：${l.note}</span>
-          </div>`;
-        }).join("");
-    }
-
-    function sendPreset(text) {
-      document.getElementById("chatInput").value = text;
-      handleChatSend();
-    }
-
-    function handleChatSend() {
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text) return;
-      const box = document.getElementById("chatBox");
-      box.innerHTML += `<div class="msg msg-user">${text}</div>`;
-      input.value = "";
-
-      setTimeout(() => {
-        if (text.includes("便秘") || text.includes("菜")) {
-          box.innerHTML += `
-            <div class="msg msg-ai">
-              外食族確實很容易膳食纖維不足！我們不求一次吃一大盤，先從「晚餐加 1 拳頭熟地瓜葉或秋葵」開始（水溶性果膠能軟化糞便）。
-              <div class="rx-card">
-                <div style="font-weight:800; font-size:13px; color:var(--avocado-dark);">📋 專屬微習慣處方</div>
-                <div style="font-size:12px; margin:4px 0;">標準版：晚餐多點 1 份熟秋葵或地瓜葉<br>降級版：泡一杯 200cc 溫水加奇亞籽</div>
-                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=生鮮蔬果店" target="_blank">📍 導航離家最近蔬果店</a>
-                <button class="btn-done" style="margin-top:8px; width:100%;" onclick="addAiHabit('🥬 晚餐 1 拳頭高纖蔬菜', '🥬', '喝 200cc 溫水加奇亞籽')">+ 一鍵加入首頁清單</button>
-              </div>
-            </div>`;
-        } else if (text.includes("跑")) {
-          box.innerHTML += `
-            <div class="msg msg-ai">
-              怕傷膝蓋的話，我們先不追求速度，從「高步頻小步超慢跑 10 分鐘」開始保護關節！你目前有合腳的緩震跑鞋嗎？
-              <div class="rx-card">
-                <div style="font-weight:800; font-size:13px; color:var(--avocado-dark);">📋 關節友善跑步處方</div>
-                <div style="font-size:12px; margin:4px 0;">標準版：晚餐後超慢跑 10 分鐘（微幅前傾）<br>降級版：把跑鞋擺在玄關並伸展小腿 30 秒</div>
-                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=運動用品店" target="_blank">📍 搜尋附近運動鞋店</a>
-                <button class="btn-done" style="margin-top:8px; width:100%;" onclick="addAiHabit('👟 關節友善超慢跑', '👟', '玄關伸展小腿 30 秒')">+ 一鍵加入首頁清單</button>
-              </div>
-            </div>`;
-        } else {
-          box.innerHTML += `
-            <div class="msg msg-ai">
-              收到！針對「${text}」，我們先把它縮小到 2 分鐘內就能啟動的微行動，避免大腦產生抗拒。
-              <div class="rx-card">
-                <div style="font-weight:800; font-size:13px; color:var(--avocado-dark);">📋 2 分鐘啟動處方</div>
-                <div style="font-size:12px; margin:4px 0;">標準版：每天固定時間執行「${text}」2 分鐘<br>降級版：深呼吸 3 次並完成 30 秒準備動作</div>
-                <button class="btn-done" style="margin-top:8px; width:100%;" onclick="addAiHabit('✨ ${text}', '✨', '完成 30 秒準備動作')">+ 一鍵加入首頁清單</button>
-              </div>
-            </div>`;
-        }
-      }, 300);
-    }
-
-    function addAiHabit(title, icon, fallback) {
-      habits.push({ id: "ai" + Date.now(), title, icon, freq: "每天", target: 1, done: 0, fallback, reminder: "20:00", shared: true });
-      renderHome();
-      renderShareConfig();
-      switchTab("home", document.querySelectorAll(".nav-btn")[0]);
-    }
-
-    function renderNotes() {
-      const box = document.getElementById("notesList");
-      box.innerHTML = knowledgeDB.map(k => `
-        <div class="note-card">
-          <div style="display:flex; justify-content:space-between;">
-            <span class="tag">${k.cat}・${k.book}</span>
-            <button style="background:none; border:none; cursor:pointer; font-size:14px;" onclick="toggleNoteSave(${k.id})">${k.saved ? "🖍️ 已劃線" : "🤍 劃線"}</button>
-          </div>
-          <div class="quote"><span class="${k.saved ? "highlight-mark" : ""}">「${k.quote}」</span></div>
-          <div style="font-size:12px; color:#666; line-height:1.5;">${k.tip}</div>
+          <span style="font-size:11px; color:var(--amber); font-weight:600;">${t.date.slice(5)}</span>
         </div>
       `).join("");
     }
 
-    function toggleNoteSave(id) {
-      const item = knowledgeDB.find(k => k.id === id);
-      if (item) item.saved = !item.saved;
-      renderNotes();
+    let tempSelectedTag = {};
+    function selectRTag(habitId, tag, btnEl) {
+      tempSelectedTag[habitId] = tag;
+      btnEl.parentElement.querySelectorAll(".r-tag").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
     }
 
-    function toggleLineConnect() {
-      lineConnected = !lineConnected;
-      document.getElementById("lineConnectBtn").textContent = lineConnected ? "已連結 ✓" : "連結 LINE";
-      document.getElementById("lineStatusText").textContent = lineConnected ? "已連結 LINE 帳號・同步共享中" : "尚未連結 LINE・可自選公開項目";
+    function createRTag(habitId) {
+      const inp = document.getElementById("new-rtag-" + habitId);
+      let val = inp.value.trim();
+      if (!val) return;
+      if (!val.startsWith("#")) val = "#" + val;
+      if (!resistanceTags.includes(val)) resistanceTags.push(val);
+      tempSelectedTag[habitId] = val;
+      renderTodayView();
+      document.getElementById("hd-" + habitId).classList.add("open");
     }
 
-    function renderShareConfig() {
-      const box = document.getElementById("shareCheckboxes");
-      box.innerHTML = habits.map(h => `
-        <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:6px; cursor:pointer;">
-          <input type="checkbox" ${h.shared ? "checked" : ""} onchange="toggleHabitShare('${h.id}')" />
-          <span>${h.title}（${h.shared ? "公開於小隊月曆" : "僅自己可見"}）</span>
-        </label>
+    function toggleHabitCheck(id) {
+      const h = habits.find(item => item.id === id);
+      if (!h) return;
+      h.checkedToday = !h.checkedToday;
+      if (h.checkedToday) {
+        h.doneCount += 1;
+        logs.push({ id: "l" + Date.now(), habitId: id, date: "2026-12-17", progress: "完成目標行動", note: "", rTag: "#順暢無痛" });
+        // 完成一組習慣週期目標時，解鎖並顯示金句小卡於首頁
+        if (h.doneCount >= h.targetNum) {
+          const q = masteryQuotes[Math.floor(Math.random() * masteryQuotes.length)];
+          document.getElementById("quoteBannerTitle").textContent = `🏆 「${h.name}」達成 ${h.doneCount}/${h.targetNum} 目標解鎖`;
+          document.getElementById("quoteBannerText").textContent = q;
+          document.getElementById("quoteBanner").classList.add("show");
+        }
+      } else {
+        h.doneCount = Math.max(0, h.doneCount - 1);
+        logs = logs.filter(l => !(l.habitId === id && l.date === "2026-12-17"));
+      }
+      renderTodayView();
+      if (h.checkedToday) {
+        const drawer = document.getElementById("hd-" + id);
+        if (drawer) drawer.classList.add("open");
+      }
+    }
+
+    function toggleDetailDrawer(drawerId) {
+      const el = document.getElementById(drawerId);
+      if (el) el.classList.toggle("open");
+    }
+
+    function saveHabitLogDetail(id) {
+      const h = habits.find(item => item.id === id);
+      const progVal = document.getElementById("inp-prog-" + id).value.trim();
+      const noteVal = document.getElementById("inp-note-" + id).value.trim();
+      const tagVal = tempSelectedTag[id] || "#順暢無痛";
+      if (!h.checkedToday) {
+        h.checkedToday = true;
+        h.doneCount += 1;
+      }
+      const existing = logs.find(l => l.habitId === id && l.date === "2026-12-17");
+      if (existing) {
+        if (progVal) existing.progress = progVal;
+        if (noteVal) existing.note = noteVal;
+        existing.rTag = tagVal;
+      } else {
+        logs.push({ id: "l" + Date.now(), habitId: id, date: "2026-12-17", progress: progVal || "完成目標", note: noteVal, rTag: tagVal });
+      }
+      renderTodayView();
+    }
+
+    function addActionItem() {
+      const txt = document.getElementById("todoTextInp").value.trim();
+      const dt = document.getElementById("todoDateInp").value;
+      if (!txt || !dt) return;
+      todos.unshift({ id: "t" + Date.now(), text: txt, date: dt, done: false });
+      document.getElementById("todoTextInp").value = "";
+      renderTodayView();
+    }
+
+    function toggleTodoItem(id) {
+      const t = todos.find(item => item.id === id);
+      if (t) t.done = !t.done;
+      renderTodayView();
+    }
+
+    // 全景月曆（支援切換過去與未來月份、顯示 Icon + 顏色 + Action Items）
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      renderCalendarView();
+    }
+
+    function renderCalendarView() {
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      document.getElementById("calMonthTitle").textContent = `${monthNames[viewMonth]} ${viewYear}`;
+
+      const grid = document.getElementById("calGrid");
+      const wkHeaders = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      let html = wkHeaders.map(w => `<div class="cal-wk">${w}</div>`).join("");
+
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      for (let b = 0; b < firstDay; b++) html += `<div></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mStr = String(viewMonth + 1).padStart(2, "0");
+        const dStr = String(d).padStart(2, "0");
+        const fullDate = `${viewYear}-${mStr}-${dStr}`;
+        const dayLogs = logs.filter(l => l.date === fullDate);
+        const dayTodos = todos.filter(t => t.date === fullDate);
+
+        const iconBadges = dayLogs.map(l => {
+          const h = habits.find(item => item.id === l.habitId);
+          const bg = h ? getCatColor(h.cat) : "#2E5244";
+          return `<span style="background:${bg}22; border-radius:4px; padding:0 2px;">${h ? h.icon : "•"}</span>`;
+        }).slice(0, 3).join("");
+
+        html += `
+          <div class="cal-cell ${fullDate === selectedCalDate ? "selected" : ""}" onclick="pickCalDate('${fullDate}')">
+            <span class="cal-num">${d}</span>
+            <div class="cal-icons">${iconBadges}</div>
+            ${dayTodos.length ? `<div class="cal-todo-dot" title="有待辦事項"></div>` : ""}
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+      renderCalDayDetail(selectedCalDate);
+      renderCategorySummary();
+    }
+
+    function pickCalDate(dateStr) {
+      selectedCalDate = dateStr;
+      renderCalendarView();
+    }
+
+    function renderCalDayDetail(dateStr) {
+      const box = document.getElementById("calDayDetail");
+      const dayLogs = logs.filter(l => l.date === dateStr);
+      const dayTodos = todos.filter(t => t.date === dateStr);
+
+      let content = `<div style="font-size:13px; font-weight:800; color:var(--forest); margin-bottom:8px;">${dateStr} 紀錄總覽</div>`;
+      if (!dayLogs.length && !dayTodos.length) {
+        content += `<div style="font-size:12px; color:var(--ink-sub);">此日期尚無習慣紀錄或待辦排程。</div>`;
+      }
+      dayLogs.forEach(l => {
+        const h = habits.find(item => item.id === l.habitId);
+        content += `
+          <div style="padding:7px 0; border-top:1px solid var(--border); font-size:12.5px;">
+            <strong>${h ? h.icon + " " + h.name : "習慣"}</strong>：${l.progress}
+            <span style="font-size:11px; color:var(--terracotta); margin-left:6px;">${l.rTag || ""}</span>
+            ${l.note ? `<div style="font-size:11.5px; color:var(--ink-sub); margin-top:2px;">心得：${l.note}</div>` : ""}
+          </div>
+        `;
+      });
+      dayTodos.forEach(t => {
+        content += `
+          <div style="padding:7px 0; border-top:1px solid var(--border); font-size:12.5px; color:var(--amber);">
+            📌 Action Item：${t.text}（${t.done ? "已完成" : "待執行"}）
+          </div>
+        `;
+      });
+      box.innerHTML = content;
+    }
+
+    function renderCategorySummary() {
+      const container = document.getElementById("catDirectoryContainer");
+      container.innerHTML = categories.map(c => {
+        const items = habits.filter(h => h.cat === c.name);
+        return `
+          <div class="h-card" style="border-left:4px solid ${c.color};">
+            <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:800; color:${c.color}; margin-bottom:6px;">
+              <span>${c.name}</span>
+              <span>${items.length} 項習慣</span>
+            </div>
+            ${items.length ? items.map(h => `
+              <div style="display:flex; justify-content:space-between; font-size:12.5px; padding:4px 0; border-top:1px solid #F2EFE8;">
+                <span>${h.icon} ${h.name}（每${h.periodNum}${h.periodUnit} ${h.targetNum} 次）</span>
+                <strong>${h.doneCount}/${h.targetNum}</strong>
+              </div>
+            `).join("") : `<div style="font-size:11.5px; color:var(--ink-mute);">尚未建立此分類習慣</div>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 感恩與心智復盤
+    function saveJournalEntry() {
+      const energy = document.getElementById("energySlider").value;
+      const gratitude = document.getElementById("gratitudeInp").value.trim();
+      const intention = document.getElementById("intentionInp").value.trim();
+      if (!gratitude && !intention) return;
+      journals.unshift({ date: "2026-12-17", energy, gratitude: gratitude || "平穩度過自律的一天", intention: intention || "保持節奏" });
+      document.getElementById("gratitudeInp").value = "";
+      document.getElementById("intentionInp").value = "";
+      renderJournalHistory();
+    }
+
+    function renderJournalHistory() {
+      document.getElementById("journalHistoryList").innerHTML = journals.map(j => `
+        <div class="journal-card">
+          <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-sub); margin-bottom:6px;">
+            <strong>${j.date}</strong>
+            <span style="color:var(--forest); font-weight:700;">能量指數 ${j.energy}/10</span>
+          </div>
+          <div style="font-size:13px; margin-bottom:4px;">🌿 <strong>感恩：</strong>${j.gratitude}</div>
+          <div style="font-size:12.5px; color:var(--slate);">🎯 <strong>明日意圖：</strong>${j.intention}</div>
+        </div>
       `).join("");
     }
 
-    function toggleHabitShare(id) {
-      const h = habits.find(item => item.id === id);
-      if (h) h.shared = !h.shared;
-      renderShareConfig();
+    // 自訂分鐘計時器與 Web Audio 響鈴
+    function playChimeSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const freqs = [523.25, 659.25, 783.99, 1046.5];
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.18);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.18 + 1.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.18);
+          osc.stop(ctx.currentTime + idx * 0.18 + 1.2);
+        });
+      } catch (e) {}
     }
 
-    function cheerFriend(name) {
-      alert(`已送出暖心鼓勵給 ${name}！零壓力陪伴力量 +1 🌱`);
+    function openTimer(habitId) {
+      activeTimerHabitId = habitId;
+      const h = habits.find(item => item.id === habitId);
+      document.getElementById("timerTitle").textContent = `專注計時｜${h.icon} ${h.name}`;
+      applyCustomMinutes();
+      openModal("timerModal");
     }
 
-    function switchTab(tabName, btn) {
-      document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("page-" + tabName).classList.add("active");
+    function applyCustomMinutes() {
+      clearInterval(timerHandle);
+      timerHandle = null;
+      document.getElementById("timerStartBtn").textContent = "開始計時";
+      const mins = parseInt(document.getElementById("customMinInp").value) || 15;
+      timerSec = mins * 60;
+      renderTimerClock();
+    }
+
+    function renderTimerClock() {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+      const s = String(timerSec % 60).padStart(2, "0");
+      document.getElementById("timerClock").textContent = `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerStartBtn");
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+        btn.textContent = "繼續計時";
+      } else {
+        btn.textContent = "暫停";
+        timerHandle = setInterval(() => {
+          if (timerSec > 0) {
+            timerSec--;
+            renderTimerClock();
+          } else {
+            playChimeSound();
+            completeTimerHabit();
+          }
+        }, 1000);
+      }
+    }
+
+    function completeTimerHabit() {
+      clearInterval(timerHandle);
+      timerHandle = null;
+      const mins = document.getElementById("customMinInp").value || 15;
+      const h = habits.find(item => item.id === activeTimerHabitId);
+      if (h) {
+        h.checkedToday = true;
+        h.doneCount += 1;
+        logs.push({ id: "l" + Date.now(), habitId: h.id, date: "2026-12-17", progress: `計時專注 ${mins} 分鐘`, note: "計時器響鈴完成", rTag: "#狀態極佳" });
+      }
+      closeModal("timerModal");
+      renderTodayView();
+    }
+
+    function closeTimerModal() {
+      clearInterval(timerHandle);
+      timerHandle = null;
+      closeModal("timerModal");
+    }
+
+    // 建立習慣與自訂分類
+    function populateCategorySelect() {
+      document.getElementById("hCatSelect").innerHTML = categories.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+    }
+
+    function addCustomCategory() {
+      const name = document.getElementById("newCatNameInp").value.trim();
+      const color = document.getElementById("newCatColorInp").value;
+      if (!name) return;
+      categories.push({ name, color });
+      document.getElementById("newCatNameInp").value = "";
+      populateCategorySelect();
+      document.getElementById("hCatSelect").value = name;
+    }
+
+    function saveNewHabit() {
+      const name = document.getElementById("hNameInp").value.trim();
+      if (!name) return;
+      habits.push({
+        id: "h" + Date.now(),
+        mode: document.getElementById("hModeInp").value,
+        icon: document.getElementById("hIconInp").value.trim() || "✨",
+        name,
+        periodNum: parseInt(document.getElementById("hPeriodNumInp").value) || 1,
+        periodUnit: document.getElementById("hPeriodUnitInp").value,
+        targetNum: parseInt(document.getElementById("hTargetNumInp").value) || 1,
+        doneCount: 0,
+        cat: document.getElementById("hCatSelect").value,
+        stack: document.getElementById("hStackInp").value.trim(),
+        checkedToday: false
+      });
+      document.getElementById("hNameInp").value = "";
+      closeModal("habitModal");
+      renderTodayView();
+    }
+
+    function saveMilestone() {
+      const title = document.getElementById("mTitleInp").value.trim();
+      const dateVal = document.getElementById("mDateInp").value;
+      if (!title || !dateVal) return;
+      const parts = dateVal.split("-");
+      milestones.unshift({
+        id: "m" + Date.now(),
+        dateStr: `${parts[1]}/${parts[2]}`,
+        title,
+        daysLeft: Math.max(1, Math.ceil((new Date(dateVal) - new Date("2026-12-17")) / 86400000))
+      });
+      closeModal("milestoneModal");
+      renderTodayView();
+    }
+
+    // AI 教練對話
+    function askCoachPreset(q) {
+      document.getElementById("coachTextInp").value = q;
+      sendCoachChat();
+    }
+
+    function sendCoachChat() {
+      const inp = document.getElementById("coachTextInp");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const list = document.getElementById("coachChatList");
+      list.innerHTML += `<div class="msg msg-u">${txt}</div>`;
+      inp.value = "";
+      setTimeout(() => {
+        list.innerHTML += `
+          <div class="msg msg-ai">
+            針對「${txt}」，建議採用<strong>習慣堆疊法</strong>：將新動作綁定在現有日常流程後方，並把啟動阻力降到 2 分鐘。<br>
+            <button class="btn-primary" style="margin-top:8px;" onclick="openModal('habitModal')">立即建立此習慣堆疊</button>
+          </div>
+        `;
+      }, 250);
+    }
+
+    // MIMOR 好友碼互動
+    function copyMyCode() {
+      if (navigator.clipboard) navigator.clipboard.writeText("MIMOR-8842");
+      alert("已複製專屬好友碼：MIMOR-8842，傳給朋友即可互相監督！");
+    }
+
+    function addFriendByCode() {
+      const code = document.getElementById("friendCodeInp").value.trim().toUpperCase();
+      if (!code) return;
+      friends.unshift({ code, name: `夥伴 (${code})`, status: "剛加入你的自律監督圈", streak: "本週達標率 90%" });
+      document.getElementById("friendCodeInp").value = "";
+      renderFriendsList();
+    }
+
+    function renderFriendsList() {
+      document.getElementById("friendsContainer").innerHTML = friends.map(f => `
+        <div class="h-card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:13.5px; font-weight:800;">${f.name} <span style="font-size:11px; color:var(--ink-mute);">(${f.code})</span></div>
+            <div style="font-size:12px; color:var(--forest); margin-top:2px;">${f.status}</div>
+            <div style="font-size:11px; color:var(--terracotta); margin-top:2px;">${f.streak}</div>
+          </div>
+          <button class="btn-ghost" onclick="alert('已發送監督提醒與鼓勵給 ${f.name}！')">監督打氣</button>
+        </div>
+      `).join("");
+    }
+
+    // 導覽切換
+    function switchView(viewName, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-icon-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + viewName).classList.add("active");
       btn.classList.add("active");
-      if (tabName === "calendar") renderCalendar();
-      if (tabName === "notes") renderNotes();
-      if (tabName === "community") renderShareConfig();
+      if (viewName === "calendar") renderCalendarView();
+      if (viewName === "journal") renderJournalHistory();
+      if (viewName === "circle") renderFriendsList();
     }
 
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    renderHome();
-    renderShareConfig();
+    // 初始化
+    populateCategorySelect();
+    renderTodayView();
+    renderJournalHistory();
+    renderFriendsList();
   </script>
 </body>
 </html>
