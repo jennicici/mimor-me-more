@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MIMOR — me more｜高質感自律與行為設計系統</title>
-  <!-- 專屬簡約幾何 Logo Favicon -->
+  <title>MIMOR — me more｜雲端自律與行為設計系統</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232E5244'/%3E%3Cpath d='M16 44V20L32 34L48 20V44' fill='none' stroke='%23F6F3EC' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='18' r='3.2' fill='%23C6923A'/%3E%3C/svg%3E" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-outer: #E2DDD0;
       --bg-canvas: #F6F3EC;
       --bg-card: #FFFFFF;
       --bg-warm: #EFECE3;
-      --forest: #2E5244;
-      --forest-mid: #3E6857;
-      --forest-soft: #E6EFEA;
+      --primary: #2E5244;
+      --primary-mid: #3E6857;
+      --primary-soft: #E6EFEA;
       --terracotta: #C86D51;
       --terracotta-soft: #F9EAE5;
       --slate: #4A6B82;
@@ -26,13 +26,16 @@
       --ink-mute: #929995;
       --border: #E5E0D5;
       --shadow-sm: 0 2px 10px rgba(28, 34, 31, 0.04);
-      --shadow-md: 0 12px 28px rgba(46, 82, 68, 0.12);
+      --shadow-md: 0 12px 28px rgba(46, 82, 68, 0.14);
       --font-serif: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
       --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body[data-theme="slate"] { --primary: #3D5A6C; --primary-mid: #4F7287; --primary-soft: #E8EFF4; }
+    body[data-theme="terracotta"] { --primary: #A8533B; --primary-mid: #C86D51; --primary-soft: #F9EAE5; }
+    body[data-theme="amber"] { --primary: #9C6F24; --primary-mid: #C6923A; --primary-soft: #FBF3E4; }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: var(--font-sans);
       background: var(--bg-outer);
@@ -43,427 +46,212 @@
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
     }
-
     .app-shell {
-      width: 100%;
-      max-width: 430px;
-      min-height: 100vh;
+      width: 100%; max-width: 430px; min-height: 100vh;
       background: var(--bg-canvas);
-      position: relative;
-      display: flex;
-      flex-direction: column;
+      position: relative; display: flex; flex-direction: column;
       box-shadow: 0 30px 80px rgba(28, 34, 31, 0.14);
     }
 
-    /* 頂部品牌列 */
+    .auth-screen {
+      position: fixed; inset: 0; z-index: 100;
+      background: var(--bg-canvas);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .auth-card {
+      width: 100%; max-width: 370px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 22px; padding: 28px 24px;
+      box-shadow: var(--shadow-md);
+    }
+    .auth-logo-row { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; }
+
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      position: sticky; top: 0; z-index: 30;
       background: rgba(246, 243, 236, 0.92);
       backdrop-filter: blur(16px);
       padding: 14px 18px 12px;
       border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--forest);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--primary);
+      display: flex; align-items: center; justify-content: center;
       box-shadow: 0 4px 12px rgba(46, 82, 68, 0.22);
     }
     .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
-    .brand-logo {
-      font-family: var(--font-serif);
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      color: var(--forest);
-    }
-    .brand-tag {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: 11px;
-      color: var(--terracotta);
-      letter-spacing: 0.08em;
-      margin-top: 2px;
-    }
+    .brand-logo { font-family: var(--font-serif); font-size: 20px; font-weight: 700; letter-spacing: 0.16em; color: var(--primary); }
+    .brand-tag { font-family: var(--font-serif); font-style: italic; font-size: 11px; color: var(--terracotta); letter-spacing: 0.08em; margin-top: 2px; }
     .top-actions { display: flex; gap: 6px; }
     .btn-primary {
-      background: linear-gradient(135deg, var(--forest) 0%, #223F34 100%);
-      color: #F6F3EC;
-      border: none;
-      padding: 7px 13px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 3px 10px rgba(46, 82, 68, 0.18);
-      transition: transform 0.15s ease;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 100%);
+      color: #F6F3EC; border: none; padding: 7px 13px; border-radius: 9px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .btn-primary:active { transform: scale(0.97); }
     .btn-ghost {
-      background: var(--bg-warm);
-      color: var(--ink-sub);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 9px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--bg-warm); color: var(--ink-sub);
+      border: 1px solid var(--border); padding: 6px 10px; border-radius: 9px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn-danger {
+      background: #FDECEA; color: #B42318; border: 1px solid #F5C2C0;
+      padding: 8px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    /* 柔和提醒 Toast */
-    .reminder-toast {
-      display: none;
-      margin: 10px 18px 0;
-      background: linear-gradient(135deg, #FBF3E4 0%, #F5E6CC 100%);
-      border: 1px solid #E5CFA8;
-      border-left: 4px solid var(--amber);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
-      color: var(--ink);
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: var(--shadow-sm);
+    .toast {
+      display: none; position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 200; background: var(--ink); color: #F6F3EC;
+      padding: 10px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2); max-width: 90%; text-align: center;
     }
-    .reminder-toast.show { display: flex; }
+    .toast.show { display: block; }
 
-    .main-area {
-      flex: 1;
-      padding: 14px 18px 94px;
-      overflow-y: auto;
-    }
+    .main-area { flex: 1; padding: 14px 18px 94px; overflow-y: auto; }
     .view { display: none; }
     .view.active { display: block; animation: fadeIn 0.25s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    .accordion-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 4px 8px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .accordion-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      color: var(--ink-sub);
-    }
+    .accordion-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px 8px; cursor: pointer; user-select: none; }
+    .accordion-title { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; color: var(--ink-sub); }
     .accordion-arrow { font-size: 10px; color: var(--ink-mute); }
     .accordion-body.collapsed { display: none; }
 
-    /* 本週執行熱度 Hero 卡片（含休養券顯示） */
     .weekly-hero {
-      background: linear-gradient(135deg, #2E5244 0%, #3E6857 65%, #4A7564 100%);
-      color: #F6F3EC;
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-md);
-      position: relative;
-      overflow: hidden;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 100%);
+      color: #F6F3EC; border-radius: 18px; padding: 18px; margin-bottom: 12px; box-shadow: var(--shadow-md);
     }
-    .weekly-hero::after {
-      content: "";
-      position: absolute;
-      top: -30px;
-      right: -30px;
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(198,146,58,0.22) 0%, transparent 70%);
-    }
-    .weekly-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; position: relative; z-index: 1; }
-    .grace-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 10.5px;
-      font-weight: 700;
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.22);
-      padding: 3px 9px;
-      border-radius: 99px;
-      margin-top: 6px;
-    }
-    .week-dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; position: relative; z-index: 1; }
-    .w-day {
-      background: rgba(255,255,255,0.12);
-      border-radius: 11px;
-      padding: 8px 0;
-      font-size: 11px;
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    .w-day.done { background: #F6F3EC; color: var(--forest); font-weight: 800; }
+    .weekly-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .grace-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; background: rgba(255,255,255,0.16); padding: 3px 9px; border-radius: 99px; margin-top: 6px; }
+    .week-dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .w-day { background: rgba(255,255,255,0.14); border-radius: 11px; padding: 8px 0; font-size: 11px; }
+    .w-day.done { background: #F6F3EC; color: var(--primary); font-weight: 800; }
     .w-day.today { border: 1.5px solid #E8B86B; }
 
-    /* 達成一組目標金句卡 */
-    .quote-banner {
-      display: none;
-      background: linear-gradient(135deg, #FBF3E4 0%, #F5E6CC 100%);
-      border: 1px solid #E6CFA8;
-      border-left: 4px solid var(--amber);
-      border-radius: 14px;
-      padding: 13px 15px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-sm);
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 15px; padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm);
     }
-    .quote-banner.show { display: block; }
-    .quote-badge { font-size: 10.5px; font-weight: 800; color: #9C6B19; letter-spacing: 0.06em; margin-bottom: 4px; }
-    .quote-text { font-family: var(--font-serif); font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.45; }
-
-    /* 目標倒數 */
-    .milestone-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-    .milestone-row::-webkit-scrollbar { display: none; }
-    .m-card {
-      min-width: 220px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--terracotta);
-      border-radius: 14px;
-      padding: 13px 14px;
-      flex-shrink: 0;
-      box-shadow: var(--shadow-sm);
-    }
-    .m-pledge {
-      margin-top: 6px;
-      font-size: 11px;
-      color: var(--slate);
-      background: var(--slate-soft);
-      padding: 4px 8px;
-      border-radius: 6px;
+    .empty-state {
+      text-align: center; padding: 24px 16px; color: var(--ink-mute);
+      font-size: 12.5px; background: var(--bg-card); border: 1px dashed var(--border);
+      border-radius: 14px; margin-bottom: 10px;
     }
 
-    /* 習慣卡片 */
-    .h-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 14px;
-      margin-bottom: 10px;
-      box-shadow: var(--shadow-sm);
-      transition: all 0.2s ease;
-    }
-    .h-card.checked { background: #FAF9F6; border-color: #DCD7CA; }
-    .h-card.grace-used { background: var(--slate-soft); border-color: #C2D4E1; }
-    .h-card.almost-there {
-      border: 1.5px solid var(--amber);
-      box-shadow: 0 4px 14px rgba(198, 146, 58, 0.14);
-    }
     .h-row { display: flex; align-items: center; gap: 12px; }
     .chk-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid var(--forest);
-      background: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: transparent;
-      font-size: 13px;
-      font-weight: 800;
-      flex-shrink: 0;
-      transition: transform 0.12s ease;
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--primary);
+      background: transparent; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: transparent; font-size: 13px; font-weight: 800; flex-shrink: 0;
     }
-    .chk-btn:active { transform: scale(0.86); }
-    .h-card.checked .chk-btn { background: var(--forest); color: #fff; }
-    .h-card.grace-used .chk-btn { background: var(--slate); border-color: var(--slate); color: #fff; }
-    .h-meta-box { flex: 1; cursor: pointer; }
-    .h-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14px; font-weight: 700; }
-    .h-card.checked .h-title-text { text-decoration: line-through; color: var(--ink-mute); }
-    .badge-pill { font-size: 10px; padding: 2px 7px; border-radius: 99px; font-weight: 700; }
-    .badge-goal-met { background: var(--amber-soft); color: #9C6B19; }
-    .badge-almost { background: #FFF4DB; color: #9C6B19; border: 1px solid #E8C77B; }
-    .badge-quit { background: var(--terracotta-soft); color: var(--terracotta); }
-    .badge-grace { background: var(--slate-soft); color: var(--slate); border: 1px solid #C2D4E1; }
-    .h-subline { font-size: 11.5px; color: var(--ink-sub); margin-top: 3px; }
-    .stack-hint { font-size: 11px; color: var(--slate); margin-top: 3px; }
+    .chk-btn.checked, .card.checked .chk-btn { background: var(--primary); color: #fff; }
+    .cal-habit-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 0; border-top: 1px solid #F2EFE8;
+    }
 
-    .h-detail-drawer { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 12px; }
-    .h-detail-drawer.open { display: block; }
-    .last-prog-box { background: var(--forest-soft); color: var(--forest); padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-weight: 600; }
     .inp {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 12.5px;
-      background: var(--bg-canvas);
-      color: var(--ink);
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 13px; background: var(--bg-canvas); color: var(--ink);
     }
-    .tag-cloud { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
-    .r-tag { font-size: 11px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--ink-sub); cursor: pointer; }
-    .r-tag.active { background: var(--forest); color: #fff; border-color: var(--forest); }
+    .f-group { margin-bottom: 11px; }
+    .f-group label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-sub); margin-bottom: 4px; }
 
-    /* 待辦事項 */
-    .todo-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px; padding: 13px 14px; box-shadow: var(--shadow-sm); }
-    .todo-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #F2EFE8; font-size: 13px; }
-    .todo-item:last-child { border-bottom: none; }
-    .todo-meta { font-size: 11px; color: var(--amber); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+    .segmented { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-warm); padding: 4px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
+    .seg-btn { border: none; background: transparent; padding: 8px 0; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--ink-sub); cursor: pointer; }
+    .seg-btn.active { background: var(--bg-card); color: var(--primary); box-shadow: var(--shadow-sm); }
 
-    /* 月曆 / 視覺化分析切換器 */
-    .segmented {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg-warm);
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-    }
-    .seg-btn {
-      border: none;
-      background: transparent;
-      padding: 8px 0;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink-sub);
-      cursor: pointer;
-    }
-    .seg-btn.active { background: var(--bg-card); color: var(--forest); box-shadow: var(--shadow-sm); }
-
-    .fresh-start-card {
-      background: var(--slate-soft);
-      border: 1px solid #CBD9E4;
-      border-radius: 12px;
-      padding: 10px 13px;
-      font-size: 12px;
-      color: #2D4A5E;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* 月曆網格 */
-    .cal-nav { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px; padding: 10px 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
-    .cal-title { font-family: var(--font-serif); font-size: 19px; font-weight: 700; letter-spacing: 0.04em; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px; padding: 10px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+    .cal-nav { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px; padding: 10px 14px; margin-bottom: 10px; }
+    .cal-title { font-family: var(--font-serif); font-size: 19px; font-weight: 700; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px; padding: 10px; margin-bottom: 12px; }
     .cal-wk { text-align: center; font-size: 10px; font-weight: 700; color: var(--ink-mute); padding-bottom: 4px; }
-    .cal-cell { min-height: 46px; border-radius: 8px; border: 1px solid transparent; background: var(--bg-canvas); padding: 4px 2px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-    .cal-cell.selected { border-color: var(--forest); background: var(--forest-soft); }
-    .cal-num { font-size: 11.5px; font-weight: 600; }
-    .cal-icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 2px; font-size: 10px; }
-    .cal-todo-dot { width: 5px; height: 5px; border-radius: 1px; background: var(--amber); margin-top: 2px; }
+    .cal-cell { min-height: 44px; border-radius: 8px; background: var(--bg-canvas); padding: 4px 2px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+    .cal-cell.selected { border: 1.5px solid var(--primary); background: var(--primary-soft); }
 
-    /* 分析圖表卡片 */
-    .chart-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 15px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-sm);
+    .avatar-lg {
+      width: 66px; height: 66px; border-radius: 50%;
+      background: var(--primary-soft); border: 2px solid var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; flex-shrink: 0; overflow: hidden;
     }
-    .chart-title { font-size: 12.5px; font-weight: 800; color: var(--ink); margin-bottom: 10px; display: flex; justify-content: space-between; }
-    .bar-row { margin-bottom: 10px; }
-    .bar-meta { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 4px; }
-    .bar-track { height: 8px; background: var(--bg-warm); border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
-
-    /* 金屬質感里程碑印記（稟賦效應） */
-    .medal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
-    .medal-item { display: flex; flex-direction: column; align-items: center; gap: 5px; opacity: 0.35; filter: grayscale(1); }
-    .medal-item.unlocked { opacity: 1; filter: none; }
-    .medal-ring {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #D9C398 0%, #9E7C44 50%, #F1E3C6 100%);
-      padding: 3px;
-      box-shadow: 0 4px 12px rgba(158, 124, 68, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .avatar-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .av-opt {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1.5px solid var(--border); background: var(--bg-canvas);
+      font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
-    .medal-core {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: var(--forest);
-      color: #F6F3EC;
-      font-family: var(--font-serif);
-      font-weight: 700;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .av-opt.active { border-color: var(--primary); background: var(--primary-soft); }
+    .swatch-row { display: flex; gap: 10px; margin-top: 6px; }
+    .swatch {
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+      border: 3px solid transparent; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
-    .medal-label { font-size: 10px; font-weight: 700; color: var(--ink-sub); }
+    .swatch.active { border-color: var(--ink); transform: scale(1.08); }
 
-    .mental-acc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .kpi-card {
-      background: linear-gradient(135deg, #FBF3E4 0%, #FFFFFF 100%);
-      border: 1px solid #E8D5B3;
-      border-radius: 14px;
-      padding: 13px;
-    }
-    .kpi-val { font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: var(--forest); margin-top: 2px; }
-
-    .journal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px; padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
-    .slider-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
-
-    .friend-code-box {
-      background: linear-gradient(135deg, var(--slate-soft) 0%, #DCE7EE 100%);
-      border: 1px solid #C5D5E0;
-      border-radius: 15px;
-      padding: 15px;
-      margin-bottom: 12px;
-    }
-
-    /* 純圖示底部導覽列 */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      max-width: 430px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(16px);
+      position: fixed; bottom: 0; width: 100%; max-width: 430px;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 11px 0 16px;
-      z-index: 40;
+      display: flex; justify-content: space-around; padding: 10px 0 15px; z-index: 40;
     }
     .nav-icon-btn {
-      background: none;
-      border: none;
-      width: 48px;
-      height: 36px;
-      border-radius: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--ink-mute);
-      cursor: pointer;
-      transition: all 0.2s;
+      background: none; border: none; width: 44px; height: 36px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--ink-mute); cursor: pointer;
     }
-    .nav-icon-btn.active { background: var(--forest-soft); color: var(--forest); }
-    .nav-icon-btn svg { width: 22px; height: 22px; stroke-width: 2; }
+    .nav-icon-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-icon-btn svg { width: 21px; height: 21px; stroke-width: 2; }
 
-    /* Modal */
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(28, 34, 31, 0.5); z-index: 60; align-items: flex-end; justify-content: center; }
     .modal-bg.open { display: flex; }
     .modal-card { width: 100%; max-width: 430px; background: var(--bg-canvas); border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 20px 20px 28px; max-height: 88vh; overflow-y: auto; }
-    .f-group { margin-bottom: 11px; }
-    .f-group label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-sub); margin-bottom: 4px; }
   </style>
 </head>
-<body>
+<body data-theme="forest">
+  <div id="toast" class="toast"></div>
+
+  <!-- 登入 / 註冊畫面 -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo-row">
+        <div class="brand-mark" style="width:46px; height:46px; border-radius:14px; margin-bottom:10px;">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+            <path d="M14 46V18L32 34L50 18V46" stroke="#F6F3EC" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="15" r="4.5" fill="#C6923A"/>
+          </svg>
+        </div>
+        <div class="brand-logo" style="font-size:24px;">MIMOR</div>
+        <div class="brand-tag" style="font-size:12.5px;">me more — 專屬於你的自律空間</div>
+      </div>
+
+      <div class="segmented" style="margin-bottom:14px;">
+        <button class="seg-btn active" id="authTabLogin" onclick="setAuthMode('login')">登入</button>
+        <button class="seg-btn" id="authTabSignup" onclick="setAuthMode('signup')">建立新帳號</button>
+      </div>
+
+      <div id="signupNameGroup" class="f-group" style="display:none;">
+        <label>你的暱稱（加好友時對方會看到）</label>
+        <input id="authNickname" class="inp" type="text" placeholder="例：Jenny、小珍" />
+      </div>
+      <div class="f-group">
+        <label>Email</label>
+        <input id="authEmail" class="inp" type="email" placeholder="you@example.com" />
+      </div>
+      <div class="f-group">
+        <label>密碼（至少 6 碼）</label>
+        <input id="authPassword" class="inp" type="password" placeholder="••••••" />
+      </div>
+
+      <button class="btn-primary" style="width:100%; padding:11px; font-size:13.5px; margin-top:4px;" id="authSubmitBtn" onclick="handleAuthSubmit()">登入 MIMOR</button>
+      <div style="font-size:11px; color:var(--ink-mute); text-align:center; margin-top:12px;">
+        跨裝置自動雲端同步・每個人皆從零開始累積
+      </div>
+    </div>
+  </div>
+
+  <!-- 主 App -->
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
@@ -479,15 +267,10 @@
         </div>
       </div>
       <div class="top-actions">
-        <button class="btn-ghost" onclick="openModal('milestoneModal')">+ 目標</button>
-        <button class="btn-primary" onclick="openModal('habitModal')">+ 習慣</button>
+        <button class="btn-ghost" id="btnAddGoalTop" onclick="openModal('milestoneModal')">+ 目標</button>
+        <button class="btn-primary" id="btnAddHabitTop" onclick="openModal('habitModal')">+ 習慣</button>
       </div>
     </header>
-
-    <div id="reminderToast" class="reminder-toast">
-      <span id="reminderToastText">🔔 待辦提醒時間到了</span>
-      <button style="background:none; border:none; font-weight:700; color:#9C6B19; cursor:pointer;" onclick="document.getElementById('reminderToast').classList.remove('show')">知道了</button>
-    </div>
 
     <main class="main-area">
       <!-- 1. 今日執行 -->
@@ -495,33 +278,25 @@
         <div class="weekly-hero">
           <div class="weekly-top">
             <div>
-              <div style="font-size:10.5px; opacity:0.85; letter-spacing:0.08em;">WEEKLY MOMENTUM｜本週執行熱度</div>
-              <div style="font-size:17px; font-weight:800; margin-top:2px;" id="weeklySummaryText">本週已累積自律節奏</div>
-              <div class="grace-pill" id="graceTokenDisplay">🍃 本月彈性休養券：2 / 2 張</div>
+              <div style="font-size:10.5px; opacity:0.85; letter-spacing:0.08em;" id="lblWeeklyMomentum">WEEKLY MOMENTUM</div>
+              <div style="font-size:17px; font-weight:800; margin-top:2px;" id="weeklySummaryText">本週已累積 0 天</div>
+              <div class="grace-pill" id="graceTokenDisplay">🍃 本月休養券：2 / 2</div>
             </div>
             <div style="font-family:var(--font-serif); font-size:26px; font-weight:700;" id="todayScoreBadge">0/0</div>
           </div>
           <div class="week-dots" id="weekDotsGrid"></div>
         </div>
 
-        <div class="quote-banner" id="quoteBanner">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div class="quote-badge" id="quoteBannerTitle">🏆 週期目標達成</div>
-            <button style="background:none; border:none; font-size:12px; color:#9C6B19; cursor:pointer;" onclick="document.getElementById('quoteBanner').classList.remove('show')">✕</button>
-          </div>
-          <div class="quote-text" id="quoteBannerText"></div>
-        </div>
-
         <div class="accordion-header" onclick="toggleAcc('acc-milestones', this)">
-          <span class="accordion-title">UPCOMING MILESTONES｜未來目標與宣誓合約</span>
+          <span class="accordion-title" id="lblMilestones">UPCOMING MILESTONES｜未來目標</span>
           <span class="accordion-arrow">▼</span>
         </div>
         <div class="accordion-body" id="acc-milestones">
-          <div class="milestone-row" id="milestoneContainer"></div>
+          <div id="milestoneContainer"></div>
         </div>
 
         <div class="accordion-header" onclick="toggleAcc('acc-habits', this)">
-          <span class="accordion-title">TODAY'S HABITS｜今日習慣（點擊文字記錄進度或使用休養券）</span>
+          <span class="accordion-title" id="lblHabits">TODAY'S HABITS｜今日習慣</span>
           <span class="accordion-arrow">▼</span>
         </div>
         <div class="accordion-body" id="acc-habits">
@@ -529,17 +304,17 @@
         </div>
 
         <div class="accordion-header" onclick="toggleAcc('acc-todos', this)">
-          <span class="accordion-title">ACTION ITEMS｜待辦事項與定時提醒</span>
+          <span class="accordion-title" id="lblTodos">ACTION ITEMS｜待辦與定時提醒</span>
           <span class="accordion-arrow">▼</span>
         </div>
         <div class="accordion-body" id="acc-todos">
-          <div class="todo-card">
-            <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border);">
-              <input id="todoTextInp" class="inp" type="text" placeholder="新增待辦項目（例：預約皮拉提斯、買跑鞋）" />
+          <div class="card">
+            <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
+              <input id="todoTextInp" class="inp" type="text" placeholder="新增待辦項目..." />
               <div style="display:flex; gap:6px;">
                 <input id="todoDateInp" class="inp" type="date" style="flex:1.1;" />
-                <input id="todoTimeInp" class="inp" type="time" style="flex:0.9;" title="提醒時間（選填）" />
-                <button class="btn-primary" onclick="addActionItem()">加入</button>
+                <input id="todoTimeInp" class="inp" type="time" style="flex:0.9;" />
+                <button class="btn-primary" id="btnAddTodo" onclick="addActionItem()">加入</button>
               </div>
             </div>
             <div id="todoContainer"></div>
@@ -549,11 +324,6 @@
 
       <!-- 2. 月曆與視覺化分析 -->
       <section id="view-calendar" class="view">
-        <div class="fresh-start-card">
-          <span>🌅</span>
-          <span><strong>新鮮起點提醒：</strong>每個新週期都是乾淨的起跑線，善用本月休養券，專注今天的下一步即可。</span>
-        </div>
-
         <div class="segmented">
           <button class="seg-btn active" id="segCalBtn" onclick="switchCalSubView('cal')">月曆視圖</button>
           <button class="seg-btn" id="segAnaBtn" onclick="switchCalSubView('ana')">視覺化分析</button>
@@ -561,586 +331,617 @@
 
         <div id="subview-cal">
           <div class="cal-nav">
-            <button class="btn-ghost" onclick="changeMonth(-1)">◀ 上個月</button>
+            <button class="btn-ghost" onclick="changeMonth(-1)">◀</button>
             <span class="cal-title" id="calMonthTitle">December 2026</span>
-            <button class="btn-ghost" onclick="changeMonth(1)">下個月 ▶</button>
+            <button class="btn-ghost" onclick="changeMonth(1)">▶</button>
           </div>
           <div class="cal-grid" id="calGrid"></div>
-          <div class="journal-card" id="calDayDetail"></div>
-          <div class="accordion-header" onclick="toggleAcc('acc-cat-dir', this)">
-            <span class="accordion-title">HABIT CATEGORIES｜分類與週期總覽</span>
-            <span class="accordion-arrow">▼</span>
-          </div>
-          <div class="accordion-body" id="acc-cat-dir">
-            <div id="catDirectoryContainer"></div>
-          </div>
+          <div class="card" id="calDayDetail"></div>
         </div>
 
         <div id="subview-ana" style="display:none;">
-          <!-- 稟賦效應：金屬質感里程碑印記 -->
-          <div class="chart-card">
-            <div class="chart-title">
-              <span>里程碑累積印記（稟賦效應）</span>
-              <span style="color:var(--amber); font-weight:700;" id="totalAccumulatedText">累計 0 次</span>
-            </div>
-            <div class="medal-grid" id="medalGrid"></div>
-          </div>
-
-          <!-- 心理帳戶統計 -->
-          <div class="mental-acc-grid">
-            <div class="kpi-card">
-              <div style="font-size:11px; color:var(--ink-sub); font-weight:700;">累計賺回時間</div>
-              <div class="kpi-val" id="kpiSavedMins">0 <span style="font-size:13px;">分鐘</span></div>
-            </div>
-            <div class="kpi-card">
-              <div style="font-size:11px; color:var(--ink-sub); font-weight:700;">累計省下金額</div>
-              <div class="kpi-val" id="kpiSavedMoney">$0</div>
-            </div>
-          </div>
-
-          <div class="chart-card">
-            <div class="chart-title">
-              <span>過去 14 天自律趨勢</span>
-              <span style="color:var(--forest); font-weight:700;" id="trendAvgText">平均 0 次/日</span>
-            </div>
+          <div class="card">
+            <div style="font-size:12.5px; font-weight:800; margin-bottom:8px;" id="lblTrendTitle">過去 14 天自律趨勢</div>
             <svg id="trendSvg" viewBox="0 0 360 120" style="width:100%; height:120px;"></svg>
           </div>
-
-          <div class="chart-card">
-            <div class="chart-title"><span>各習慣週期達成率</span></div>
+          <div class="card">
+            <div style="font-size:12.5px; font-weight:800; margin-bottom:8px;" id="lblRateTitle">各習慣週期達成率</div>
             <div id="habitRateBars"></div>
           </div>
-
-          <div class="chart-card">
-            <div class="chart-title"><span>阻力與狀態標籤分佈</span></div>
-            <div id="tagDistBars"></div>
-          </div>
         </div>
       </section>
 
-      <!-- 3. 靜心復盤與感恩日記 -->
+      <!-- 3. 感恩復盤 -->
       <section id="view-journal" class="view">
-        <div class="journal-card" style="border-top: 3px solid var(--amber);">
-          <div style="font-size:10.5px; font-weight:700; color:var(--amber); letter-spacing:0.08em;">SELF-MASTERY & GRATITUDE</div>
-          <div style="font-size:15.5px; font-weight:800; margin:4px 0 12px;">每日 30 秒心智校準</div>
-
+        <div class="card" style="border-top: 3px solid var(--amber);">
+          <div style="font-size:15px; font-weight:800; margin-bottom:10px;" id="lblJournalTitle">每日 30 秒心智校準</div>
           <div class="f-group">
-            <label>今日能量與專注度（1–10 分）</label>
-            <div class="slider-row">
-              <input type="range" id="energySlider" min="1" max="10" value="8" style="flex:1; accent-color:var(--forest);" oninput="document.getElementById('energyVal').textContent = this.value + ' / 10'" />
-              <strong id="energyVal" style="color:var(--forest); font-size:13px;">8 / 10</strong>
+            <label id="lblEnergy">今日能量與專注度（1–10 分）</label>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input type="range" id="energySlider" min="1" max="10" value="8" style="flex:1; accent-color:var(--primary);" oninput="document.getElementById('energyVal').textContent = this.value + '/10'" />
+              <strong id="energyVal" style="color:var(--primary); font-size:13px;">8/10</strong>
             </div>
           </div>
-
           <div class="f-group">
-            <label>今日感恩與微小勝利</label>
-            <input id="gratitudeInp" class="inp" type="text" placeholder="例：感謝自己加班後仍完成 20 分鐘超慢跑" />
+            <label id="lblGratitude">今日感恩與微小勝利</label>
+            <input id="gratitudeInp" class="inp" type="text" placeholder="今天最感謝自己的事..." />
           </div>
-
           <div class="f-group">
-            <label>明日首要自律意圖</label>
-            <input id="intentionInp" class="inp" type="text" placeholder="例：起床先喝溫水 500cc 再看手機" />
+            <label id="lblIntention">明日首要意圖</label>
+            <input id="intentionInp" class="inp" type="text" placeholder="明天最想先完成的事..." />
           </div>
-
-          <button class="btn-primary" style="width:100%; padding:10px;" onclick="saveJournalEntry()">儲存並累積至本機紀錄</button>
+          <button class="btn-primary" style="width:100%; padding:10px;" id="btnSaveJournal" onclick="saveJournalEntry()">儲存復盤</button>
         </div>
-
-        <div class="accordion-header" onclick="toggleAcc('acc-journal-hist', this)">
-          <span class="accordion-title">PAST REFLECTIONS｜歷史心智紀錄</span>
-          <span class="accordion-arrow">▼</span>
-        </div>
-        <div class="accordion-body" id="acc-journal-hist">
-          <div id="journalHistoryList"></div>
-        </div>
+        <div id="journalHistoryList"></div>
       </section>
 
-      <!-- 4. MIMOR 好友監督圈 -->
+      <!-- 4. 好友監督圈 -->
       <section id="view-circle" class="view">
-        <div class="friend-code-box">
+        <div class="card" style="background:linear-gradient(135deg, var(--slate-soft) 0%, #DCE7EE 100%); border-color:#C5D5E0;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <div>
-              <div style="font-size:10.5px; font-weight:700; color:var(--slate); letter-spacing:0.06em;">MY MIMOR ID</div>
-              <div style="font-family:var(--font-serif); font-size:22px; font-weight:700; color:var(--ink); letter-spacing:0.08em; margin-top:2px;">MIMOR-8842</div>
+              <div style="font-size:10.5px; font-weight:700; color:var(--slate); letter-spacing:0.06em;" id="lblMyFriendCode">我的專屬好友碼</div>
+              <div style="font-family:var(--font-serif); font-size:26px; font-weight:700; letter-spacing:0.14em; margin-top:2px;" id="circleMyCode">------</div>
             </div>
-            <button class="btn-primary" style="background:var(--slate);" onclick="copyMyCode()">複製代碼</button>
+            <button class="btn-primary" style="background:var(--slate);" id="btnCopyCode" onclick="copyMyCode()">複製代碼</button>
           </div>
           <div style="display:flex; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(74,107,130,0.2);">
-            <input id="friendCodeInp" class="inp" type="text" placeholder="輸入好友碼（如 MIMOR-3091）" style="flex:1;" />
-            <button class="btn-primary" onclick="addFriendByCode()">加入</button>
+            <input id="friendCodeInp" class="inp" type="text" maxlength="6" placeholder="輸入對方 6 碼好友碼（英數）" style="flex:1; text-transform:uppercase;" />
+            <button class="btn-primary" id="btnAddFriend" onclick="addFriendReal()">加入</button>
           </div>
         </div>
-
         <div class="accordion-header" onclick="toggleAcc('acc-friends', this)">
-          <span class="accordion-title">ACCOUNTABILITY PARTNERS｜自律夥伴與宣誓</span>
+          <span class="accordion-title" id="lblFriendsTitle">MY CIRCLE｜已配對的好友</span>
           <span class="accordion-arrow">▼</span>
         </div>
         <div class="accordion-body" id="acc-friends">
           <div id="friendsContainer"></div>
         </div>
       </section>
+
+      <!-- 5. 個人檔案與設定 -->
+      <section id="view-profile" class="view">
+        <div class="card" style="display:flex; align-items:center; gap:14px;">
+          <div class="avatar-lg" id="profAvatarView">🌿</div>
+          <div style="flex:1;">
+            <div style="font-size:16px; font-weight:800;" id="profNameView">MIMOR 旅人</div>
+            <div style="font-size:12px; color:var(--ink-sub); margin-top:2px;" id="profEmailView">user@example.com</div>
+            <div style="display:inline-block; margin-top:6px; font-size:11px; font-weight:700; background:var(--primary-soft); color:var(--primary); padding:2px 8px; border-radius:99px;">
+              <span id="lblFriendCodeChip">好友碼：</span><span id="profCodeView">------</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:12.5px; font-weight:800; margin-bottom:10px;" id="lblEditProfTitle">編輯個人資料</div>
+          <div class="f-group">
+            <label id="lblNick">暱稱（好友圈顯示名稱）</label>
+            <input id="profNicknameInp" class="inp" type="text" placeholder="輸入你的暱稱" />
+          </div>
+          <div class="f-group">
+            <label id="lblBio">個人自律宣言 / Bio（選填）</label>
+            <input id="profBioInp" class="inp" type="text" placeholder="例：每天進步 1%，溫柔而堅定" />
+          </div>
+          <div class="f-group">
+            <label id="lblAvatarPick">選擇頭貼圖示</label>
+            <div class="avatar-picker" id="avatarPicker"></div>
+            <div style="margin-top:8px;">
+              <input id="avatarFileInp" type="file" accept="image/*" style="display:none;" onchange="uploadAvatarPhoto(this)" />
+              <button class="btn-ghost" style="width:100%;" id="btnUploadAvatar" onclick="document.getElementById('avatarFileInp').click()">📷 從手機 / 電腦上傳照片</button>
+            </div>
+          </div>
+          <button class="btn-primary" style="width:100%; padding:10px; margin-top:4px;" id="btnSaveProf" onclick="saveProfileChanges()">儲存個人資料</button>
+        </div>
+
+        <div class="card">
+          <div style="font-size:12.5px; font-weight:800; margin-bottom:10px;" id="lblPrefTitle">個人化設定</div>
+          <div class="f-group">
+            <label id="lblTheme">介面主題色</label>
+            <div class="swatch-row">
+              <div class="swatch" data-t="forest" style="background:#2E5244;" onclick="setTheme('forest')"></div>
+              <div class="swatch" data-t="slate" style="background:#3D5A6C;" onclick="setTheme('slate')"></div>
+              <div class="swatch" data-t="terracotta" style="background:#A8533B;" onclick="setTheme('terracotta')"></div>
+              <div class="swatch" data-t="amber" style="background:#9C6F24;" onclick="setTheme('amber')"></div>
+            </div>
+          </div>
+          <div class="f-group">
+            <label id="lblLang">介面語言</label>
+            <select id="profLangSelect" class="inp" onchange="setLanguage(this.value)">
+              <option value="zh-TW">繁體中文</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:12.5px; font-weight:800; margin-bottom:10px;" id="lblBackupTitle">資料備份與帳號</div>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <button class="btn-ghost" style="flex:1; padding:9px;" id="btnExport" onclick="exportBackupJson()">匯出備份 (.json)</button>
+            <button class="btn-danger" style="flex:1;" id="btnLogout" onclick="handleLogout()">登出帳號</button>
+          </div>
+          <div style="font-size:11px; color:var(--ink-mute); text-align:center;" id="lblCloudHint">所有資料皆已加密同步至 Supabase 雲端</div>
+        </div>
+      </section>
     </main>
 
-    <!-- 純圖示底部導覽列 -->
+    <!-- 底部 5 圖示導覽列 -->
     <nav class="bottom-nav">
-      <button class="nav-icon-btn active" onclick="switchView('today', this)" title="今日">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9"></circle>
-          <polyline points="9 12 11 14 15 10"></polyline>
-        </svg>
+      <button class="nav-icon-btn active" onclick="switchView('today', this)" title="Today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="9 12 11 14 15 10"></polyline></svg>
       </button>
-      <button class="nav-icon-btn" onclick="switchView('calendar', this)" title="月曆與分析">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="3"></rect>
-          <line x1="16" y1="2" x2="16" y2="6"></line>
-          <line x1="8" y1="2" x2="8" y2="6"></line>
-          <line x1="3" y1="10" x2="21" y2="10"></line>
-        </svg>
+      <button class="nav-icon-btn" onclick="switchView('calendar', this)" title="Calendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
       </button>
-      <button class="nav-icon-btn" onclick="switchView('journal', this)" title="感恩日記">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20h9"></path>
-          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-        </svg>
+      <button class="nav-icon-btn" onclick="switchView('journal', this)" title="Journal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
       </button>
-      <button class="nav-icon-btn" onclick="switchView('circle', this)" title="好友圈">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-          <circle cx="9" cy="7" r="4"></circle>
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-        </svg>
+      <button class="nav-icon-btn" onclick="switchView('circle', this)" title="Circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+      </button>
+      <button class="nav-icon-btn" onclick="switchView('profile', this)" title="Profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path></svg>
       </button>
     </nav>
-  </div>
-
-  <!-- 自訂分鐘計時器 Modal -->
-  <div id="timerModal" class="modal-bg">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:13px; color:var(--forest);" id="timerTitle">專注計時器</strong>
-        <button class="btn-ghost" onclick="closeTimerModal()">關閉</button>
-      </div>
-      <div style="font-family:var(--font-serif); font-size:54px; font-weight:700; text-align:center; margin:16px 0;" id="timerClock">15:00</div>
-      <div style="display:flex; gap:8px; align-items:center; margin-bottom:14px;">
-        <input id="customMinInp" class="inp" type="number" min="1" max="180" value="15" style="flex:1;" />
-        <button class="btn-ghost" onclick="applyCustomMinutes()">設定分鐘</button>
-        <button class="btn-ghost" onclick="playChimeSound()">🔔 試聽</button>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn-ghost" style="flex:1; padding:11px;" id="timerStartBtn" onclick="toggleTimer()">開始計時</button>
-        <button class="btn-primary" style="flex:1.2; padding:11px;" onclick="completeTimerHabit()">完成並記錄</button>
-      </div>
-    </div>
   </div>
 
   <!-- 建立新習慣 Modal -->
   <div id="habitModal" class="modal-bg">
     <div class="modal-card">
-      <div style="font-weight:800; font-size:16px; margin-bottom:12px;">建立自律習慣</div>
+      <div style="font-weight:800; font-size:16px; margin-bottom:12px;" id="lblNewHabitModal">建立自律習慣</div>
       <div class="f-group">
-        <label>習慣類型</label>
-        <select id="hModeInp" class="inp" onchange="toggleQuitFields()">
-          <option value="build">✨ 建立好習慣（正向累積）</option>
-          <option value="quit">🛡️ 戒除壞習慣（反向克制／心理帳戶）</option>
-        </select>
-      </div>
-      <div id="quitBonusFields" style="display:none; background:var(--terracotta-soft); padding:10px; border-radius:10px; margin-bottom:11px;">
-        <div style="font-size:11px; font-weight:700; color:var(--terracotta); margin-bottom:6px;">心理帳戶：每次成功克制可換取多少回報？</div>
-        <div style="display:flex; gap:8px;">
-          <input id="hSaveMoneyInp" class="inp" type="number" min="0" placeholder="省下金額（元）" />
-          <input id="hSaveMinsInp" class="inp" type="number" min="0" placeholder="賺回時間（分）" />
-        </div>
-      </div>
-      <div class="f-group">
-        <label>圖示與習慣名稱</label>
+        <label id="lblIconAndName">圖示與習慣名稱</label>
         <div style="display:flex; gap:6px;">
-          <input id="hIconInp" class="inp" type="text" value="🏃" style="width:54px; text-align:center;" />
-          <input id="hNameInp" class="inp" type="text" placeholder="例：超慢跑、戒含糖手搖飲" style="flex:1;" />
+          <input id="hIconInp" class="inp" type="text" value="💧" style="width:54px; text-align:center;" />
+          <input id="hNameInp" class="inp" type="text" placeholder="例：晨間溫水、超慢跑" style="flex:1;" />
         </div>
       </div>
       <div class="f-group">
-        <label>彈性週期設定</label>
+        <label id="lblFreq">彈性週期</label>
         <div style="display:flex; align-items:center; gap:6px; font-size:13px;">
-          <span>每</span>
+          <span id="lblEvery">每</span>
           <input id="hPeriodNumInp" class="inp" type="number" min="1" value="1" style="width:58px;" />
-          <select id="hPeriodUnitInp" class="inp" style="width:72px;">
-            <option value="日">日</option>
-            <option value="週" selected>週</option>
-            <option value="月">月</option>
-            <option value="年">年</option>
-          </select>
-          <span>完成</span>
+          <select id="hPeriodUnitInp" class="inp" style="width:72px;"><option value="日">日</option><option value="週" selected>週</option><option value="月">月</option></select>
+          <span id="lblComplete">完成</span>
           <input id="hTargetNumInp" class="inp" type="number" min="1" value="3" style="width:58px;" />
-          <span>次</span>
+          <span id="lblTimes">次</span>
         </div>
-      </div>
-      <div class="f-group">
-        <label>分類與自訂色票</label>
-        <select id="hCatSelect" class="inp" style="margin-bottom:6px;"></select>
-        <div style="display:flex; gap:6px;">
-          <input id="newCatNameInp" class="inp" type="text" placeholder="新增分類..." style="flex:1;" />
-          <input id="newCatColorInp" type="color" value="#4A6B82" style="width:42px; height:36px; border:none; background:none;" />
-          <button class="btn-ghost" onclick="addCustomCategory()">+ 新增</button>
-        </div>
-      </div>
-      <div class="f-group">
-        <label>習慣堆疊鏈（選填）</label>
-        <input id="hStackInp" class="inp" type="text" placeholder="例：當「刷完牙」後 ➔ 立刻喝 300cc 溫水" />
       </div>
       <div style="display:flex; gap:8px; margin-top:12px;">
-        <button class="btn-ghost" style="flex:1; padding:10px;" onclick="closeModal('habitModal')">取消</button>
-        <button class="btn-primary" style="flex:1.2; padding:10px;" onclick="saveNewHabit()">建立習慣</button>
+        <button class="btn-ghost" style="flex:1; padding:10px;" id="btnCancelHabit" onclick="closeModal('habitModal')">取消</button>
+        <button class="btn-primary" style="flex:1.2; padding:10px;" id="btnCreateHabit" onclick="saveNewHabit()">建立</button>
       </div>
     </div>
   </div>
 
-  <!-- 新增目標倒數與預承諾合約 Modal -->
+  <!-- 新增目標 Modal -->
   <div id="milestoneModal" class="modal-bg">
     <div class="modal-card">
-      <div style="font-weight:800; font-size:16px; margin-bottom:12px;">新增目標與自我宣誓</div>
-      <div class="f-group">
-        <label>目標名稱</label>
-        <input id="mTitleInp" class="inp" type="text" placeholder="例：2027 富士山馬拉松" />
-      </div>
-      <div class="f-group">
-        <label>目標日期</label>
-        <input id="mDateInp" class="inp" type="date" value="2027-01-31" />
-      </div>
-      <div class="f-group">
-        <label>預承諾合約／自我宣誓（選填）</label>
-        <input id="mPledgeInp" class="inp" type="text" placeholder="例：若本週未達標，下次請好友喝咖啡" />
-      </div>
+      <div style="font-weight:800; font-size:16px; margin-bottom:12px;" id="lblNewGoalModal">新增目標倒數</div>
+      <div class="f-group"><label id="lblGoalName">目標名稱</label><input id="mTitleInp" class="inp" type="text" placeholder="例：2027 10K 路跑" /></div>
+      <div class="f-group"><label id="lblGoalDate">目標日期</label><input id="mDateInp" class="inp" type="date" value="2027-01-31" /></div>
       <div style="display:flex; gap:8px;">
-        <button class="btn-ghost" style="flex:1; padding:10px;" onclick="closeModal('milestoneModal')">取消</button>
-        <button class="btn-primary" style="flex:1.2; padding:10px;" onclick="saveMilestone()">加入倒數</button>
+        <button class="btn-ghost" style="flex:1; padding:10px;" id="btnCancelGoal" onclick="closeModal('milestoneModal')">取消</button>
+        <button class="btn-primary" style="flex:1.2; padding:10px;" id="btnCreateGoal" onclick="saveMilestone()">加入</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "mimor_state_v5";
+    const SUPABASE_URL = "https://tpapnwgngmxtsgqoewry.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_po1_liZadt63blhZ-VQT8A_Qwz9Fw_O";
+
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const TODAY_STR = new Date().toISOString().slice(0, 10);
+    const AVATARS = ["🌿", "☀️", "🌙", "🐱", "🏃", "☕", "📚", "✨", "🌊", "🪴"];
 
-    const masteryQuotes = [
-      "「你每一次的行動，都是在為你想成為的那個人投票。」—《原子習慣》",
-      "「自律不是限制自由，而是給你掌控人生的最高自由。」",
-      "「連續達標就是最強的複利，差最後一步時更值得溫柔堅持。」",
-      "「真正的強大，是在疲憊時依然守住最小底線的篤定。」"
-    ];
-
-    function getPastDateStr(daysAgo) {
-      const d = new Date();
-      d.setDate(d.getDate() - daysAgo);
-      return d.toISOString().slice(0, 10);
-    }
-
-    const defaultState = {
-      graceTokensLeft: 2,
-      categories: [
-        { name: "健康節律", color: "#2E5244" },
-        { name: "體能訓練", color: "#C86D51" },
-        { name: "專注成長", color: "#4A6B82" }
-      ],
-      resistanceTags: ["#順暢無痛", "#狀態極佳", "#微累硬撐", "#環境干擾", "#時間壓縮"],
-      milestones: [],
-      habits: [],
-      todos: [],
-      logs: [],
-      journals: [],
-      friends: []
+    // 完整中英文語言字典
+    const I18N = {
+      "zh-TW": {
+        addGoalTop: "+ 目標", addHabitTop: "+ 習慣",
+        weeklyMomentum: "WEEKLY MOMENTUM｜本週熱度",
+        weeklyDays: (n) => `本週已累積 ${n} 天自律節奏`,
+        graceTokens: (n) => `🍃 本月休養券：${n} / 2`,
+        milestones: "UPCOMING MILESTONES｜未來目標",
+        habits: "TODAY'S HABITS｜今日習慣",
+        todos: "ACTION ITEMS｜待辦與定時提醒",
+        todoPlaceholder: "新增待辦項目...",
+        addBtn: "加入",
+        emptyGoals: "尚未設定目標，點右上角「+ 目標」開始規劃。",
+        emptyHabits: "歡迎來到 MIMOR！點右上角「+ 習慣」建立你的第一個習慣。",
+        emptyTodos: "暫無待辦事項",
+        goalSub: (d, l) => `目標日 ${d}・倒數 ${l} 天`,
+        habitSub: (pn, pu, tn, dc) => `每${pn}${pu}目標 ${tn} 次・目前完成 ${dc} 次`,
+        segCal: "月曆視圖", segAna: "視覺化分析",
+        calEditHint: "點擊勾選即可補打卡或修改當日紀錄：",
+        calNoHabits: "請先新增習慣，才能在此編輯每日打卡紀錄。",
+        calChecked: "已完成", calUnchecked: "未打卡",
+        trendTitle: "過去 14 天自律趨勢", rateTitle: "各習慣週期達成率", noHabitData: "尚無習慣資料",
+        journalTitle: "每日 30 秒心智校準",
+        energy: "今日能量與專注度（1–10 分）",
+        gratitude: "今日感恩與微小勝利", gratitudePh: "今天最感謝自己的事...",
+        intention: "明日首要意圖", intentionPh: "明天最想先完成的事...",
+        saveJournal: "儲存復盤",
+        myFriendCode: "我的專屬好友碼", copyCode: "複製代碼",
+        friendCodePh: "輸入對方 6 碼好友碼（英數）",
+        friendsTitle: "MY CIRCLE｜已配對的好友",
+        emptyFriends: "尚未加入好友，分享你的 6 碼代碼給夥伴吧！",
+        cheerBtn: "打氣",
+        friendCodeChip: "好友碼：",
+        editProfTitle: "編輯個人資料",
+        nick: "暱稱（好友圈顯示名稱）", nickPh: "輸入你的暱稱",
+        bio: "個人自律宣言 / Bio（選填）", bioPh: "例：每天進步 1%，溫柔而堅定",
+        avatarPick: "選擇頭貼圖示",
+        uploadAvatar: "📷 從手機 / 電腦上傳照片",
+        saveProf: "儲存個人資料",
+        prefTitle: "個人化設定", theme: "介面主題色", lang: "介面語言",
+        backupTitle: "資料備份與帳號", exportBtn: "匯出備份 (.json)", logoutBtn: "登出帳號",
+        cloudHint: "所有資料皆已加密同步至 Supabase 雲端",
+        newHabitModal: "建立自律習慣", iconAndName: "圖示與習慣名稱", habitPh: "例：晨間溫水、超慢跑",
+        freq: "彈性週期", every: "每", complete: "完成", times: "次",
+        cancel: "取消", create: "建立",
+        newGoalModal: "新增目標倒數", goalName: "目標名稱", goalPh: "例：2027 10K 路跑", goalDate: "目標日期",
+        unitMap: { "日": "日", "週": "週", "月": "月" }
+      },
+      "en": {
+        addGoalTop: "+ Goal", addHabitTop: "+ Habit",
+        weeklyMomentum: "WEEKLY MOMENTUM",
+        weeklyDays: (n) => `${n} active day${n === 1 ? "" : "s"} this week`,
+        graceTokens: (n) => `🍃 Grace Tokens: ${n} / 2`,
+        milestones: "UPCOMING MILESTONES",
+        habits: "TODAY'S HABITS",
+        todos: "ACTION ITEMS & REMINDERS",
+        todoPlaceholder: "Add an action item...",
+        addBtn: "Add",
+        emptyGoals: "No goals yet. Tap \"+ Goal\" above to start.",
+        emptyHabits: "Welcome to MIMOR! Tap \"+ Habit\" to create your first habit.",
+        emptyTodos: "No action items yet",
+        goalSub: (d, l) => `Target ${d} · ${l} days left`,
+        habitSub: (pn, pu, tn, dc) => `${tn}x every ${pn} ${pu} · ${dc} done`,
+        segCal: "Calendar", segAna: "Analytics",
+        calEditHint: "Tap to retroactively check or edit this day:",
+        calNoHabits: "Add a habit first to edit daily logs.",
+        calChecked: "Done", calUnchecked: "Tap to log",
+        trendTitle: "14-Day Momentum Trend", rateTitle: "Habit Completion Rate", noHabitData: "No habit data yet",
+        journalTitle: "30-Sec Daily Reflection",
+        energy: "Energy & Focus (1–10)",
+        gratitude: "Gratitude & Small Wins", gratitudePh: "One thing you're grateful for...",
+        intention: "Top Intention for Tomorrow", intentionPh: "Your first priority tomorrow...",
+        saveJournal: "Save Reflection",
+        myFriendCode: "MY FRIEND CODE", copyCode: "Copy Code",
+        friendCodePh: "Enter 6-char friend code",
+        friendsTitle: "MY CIRCLE｜FRIENDS",
+        emptyFriends: "No friends yet. Share your 6-char code!",
+        cheerBtn: "Cheer",
+        friendCodeChip: "Code: ",
+        editProfTitle: "Edit Profile",
+        nick: "Nickname (shown in Circle)", nickPh: "Enter nickname",
+        bio: "Bio / Motto (optional)", bioPh: "e.g., 1% better every day",
+        avatarPick: "Choose Avatar Icon",
+        uploadAvatar: "📷 Upload Photo from Device",
+        saveProf: "Save Profile",
+        prefTitle: "Preferences", theme: "Theme Color", lang: "Language",
+        backupTitle: "Backup & Account", exportBtn: "Export (.json)", logoutBtn: "Log Out",
+        cloudHint: "All data is synced securely with Supabase",
+        newHabitModal: "Create Habit", iconAndName: "Icon & Name", habitPh: "e.g., Morning water, Jogging",
+        freq: "Flexible Cycle", every: "Every", complete: "Complete", times: "x",
+        cancel: "Cancel", create: "Create",
+        newGoalModal: "New Goal Countdown", goalName: "Goal Title", goalPh: "e.g., 2027 10K Run", goalDate: "Target Date",
+        unitMap: { "日": "day(s)", "週": "wk(s)", "月": "mo(s)" }
+      }
     };
 
-    let state = loadState();
+    function currentLang() {
+      return (currentProfile && currentProfile.language === "en") ? "en" : "zh-TW";
+    }
+    function t(key) {
+      return I18N[currentLang()][key];
+    }
+
+    function applyLanguageUI() {
+      const lang = currentLang();
+      document.documentElement.lang = lang;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const setPh = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
+
+      setTxt("btnAddGoalTop", t("addGoalTop"));
+      setTxt("btnAddHabitTop", t("addHabitTop"));
+      setTxt("lblWeeklyMomentum", t("weeklyMomentum"));
+      setTxt("lblMilestones", t("milestones"));
+      setTxt("lblHabits", t("habits"));
+      setTxt("lblTodos", t("todos"));
+      setPh("todoTextInp", t("todoPlaceholder"));
+      setTxt("btnAddTodo", t("addBtn"));
+      setTxt("segCalBtn", t("segCal"));
+      setTxt("segAnaBtn", t("segAna"));
+      setTxt("lblTrendTitle", t("trendTitle"));
+      setTxt("lblRateTitle", t("rateTitle"));
+      setTxt("lblJournalTitle", t("journalTitle"));
+      setTxt("lblEnergy", t("energy"));
+      setTxt("lblGratitude", t("gratitude"));
+      setPh("gratitudeInp", t("gratitudePh"));
+      setTxt("lblIntention", t("intention"));
+      setPh("intentionInp", t("intentionPh"));
+      setTxt("btnSaveJournal", t("saveJournal"));
+      setTxt("lblMyFriendCode", t("myFriendCode"));
+      setTxt("btnCopyCode", t("copyCode"));
+      setPh("friendCodeInp", t("friendCodePh"));
+      setTxt("btnAddFriend", t("addBtn"));
+      setTxt("lblFriendsTitle", t("friendsTitle"));
+      setTxt("lblFriendCodeChip", t("friendCodeChip"));
+      setTxt("lblEditProfTitle", t("editProfTitle"));
+      setTxt("lblNick", t("nick"));
+      setPh("profNicknameInp", t("nickPh"));
+      setTxt("lblBio", t("bio"));
+      setPh("profBioInp", t("bioPh"));
+      setTxt("lblAvatarPick", t("avatarPick"));
+      setTxt("btnUploadAvatar", t("uploadAvatar"));
+      setTxt("btnSaveProf", t("saveProf"));
+      setTxt("lblPrefTitle", t("prefTitle"));
+      setTxt("lblTheme", t("theme"));
+      setTxt("lblLang", t("lang"));
+      setTxt("lblBackupTitle", t("backupTitle"));
+      setTxt("btnExport", t("exportBtn"));
+      setTxt("btnLogout", t("logoutBtn"));
+      setTxt("lblCloudHint", t("cloudHint"));
+      setTxt("lblNewHabitModal", t("newHabitModal"));
+      setTxt("lblIconAndName", t("iconAndName"));
+      setPh("hNameInp", t("habitPh"));
+      setTxt("lblFreq", t("freq"));
+      setTxt("lblEvery", t("every"));
+      setTxt("lblComplete", t("complete"));
+      setTxt("lblTimes", t("times"));
+      setTxt("btnCancelHabit", t("cancel"));
+      setTxt("btnCreateHabit", t("create"));
+      setTxt("lblNewGoalModal", t("newGoalModal"));
+      setTxt("lblGoalName", t("goalName"));
+      setPh("mTitleInp", t("goalPh"));
+      setTxt("lblGoalDate", t("goalDate"));
+      setTxt("btnCancelGoal", t("cancel"));
+      setTxt("btnCreateGoal", t("addBtn"));
+    }
+
+    function createEmptyState() {
+      return { graceTokensLeft: 2, milestones: [], habits: [], todos: [], logs: [], journals: [] };
+    }
+
+    let currentUser = null;
+    let currentProfile = null;
+    let state = createEmptyState();
+    let authMode = "login";
     let viewYear = new Date().getFullYear();
     let viewMonth = new Date().getMonth();
     let selectedCalDate = TODAY_STR;
-    let tempSelectedTag = {};
-    let activeTimerHabitId = null;
-    let timerSec = 900;
-    let timerHandle = null;
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(defaultState));
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    function generateFriendCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
     }
 
-    // 雙曲貼現即時微回饋：短促清脆音效 + 震動
-    function triggerMicroFeedback() {
-      if (navigator.vibrate) navigator.vibrate(15);
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.09);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.25);
-      } catch (e) {}
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("authTabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("authTabSignup").classList.toggle("active", mode === "signup");
+      document.getElementById("signupNameGroup").style.display = mode === "signup" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "登入 MIMOR" : "建立帳號並開始";
     }
 
-    function getCatColor(name) {
-      const f = state.categories.find(c => c.name === name);
-      return f ? f.color : "#2E5244";
+    async function handleAuthSubmit() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value.trim();
+      const nickname = document.getElementById("authNickname").value.trim() || "MIMOR 旅人";
+      if (!email || password.length < 6) return showToast("請輸入有效 Email 與至少 6 碼密碼");
+      if (authMode === "signup") {
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) return showToast("註冊失敗：" + error.message);
+        if (data.user) {
+          await sb.from("profiles").upsert({
+            id: data.user.id, display_name: nickname, friend_code: generateFriendCode(),
+            avatar: "🌿", theme: "forest", language: "zh-TW"
+          });
+          await sb.from("user_state").upsert({ user_id: data.user.id, data: createEmptyState() });
+          showToast("帳號建立成功！");
+          initSession(data.user);
+        }
+      } else {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return showToast("登入失敗：" + error.message);
+        initSession(data.user);
+      }
     }
 
-    function getTodayLog(habitId) {
-      return state.logs.find(l => l.habitId === habitId && l.date === TODAY_STR);
+    async function handleLogout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function initSession(user) {
+      currentUser = user;
+      document.getElementById("authScreen").style.display = "none";
+
+      let { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).single();
+      if (!prof) {
+        const newProf = { id: user.id, display_name: "MIMOR 旅人", friend_code: generateFriendCode(), avatar: "🌿", bio: "", theme: "forest", language: "zh-TW" };
+        await sb.from("profiles").upsert(newProf);
+        prof = newProf;
+      }
+      currentProfile = prof;
+      applyTheme(prof.theme || "forest");
+      document.getElementById("profLangSelect").value = prof.language || "zh-TW";
+
+      let { data: st } = await sb.from("user_state").select("data").eq("user_id", user.id).single();
+      state = st && st.data && Array.isArray(st.data.habits) ? st.data : createEmptyState();
+
+      applyLanguageUI();
+      renderAll();
+    }
+
+    async function syncState() {
+      if (!currentUser) return;
+      await sb.from("user_state").upsert({ user_id: currentUser.id, data: state, updated_at: new Date().toISOString() });
+    }
+
+    function applyTheme(th) {
+      document.body.setAttribute("data-theme", th);
+      document.querySelectorAll(".swatch").forEach(el => el.classList.toggle("active", el.dataset.t === th));
+    }
+
+    async function setTheme(th) {
+      applyTheme(th);
+      if (currentProfile) {
+        currentProfile.theme = th;
+        await sb.from("profiles").update({ theme: th }).eq("id", currentUser.id);
+        showToast(currentLang() === "en" ? "Theme updated" : "已切換主題色");
+      }
+    }
+
+    async function setLanguage(lang) {
+      if (!currentProfile) return;
+      currentProfile.language = lang;
+      applyLanguageUI();
+      renderAll();
+      if (document.getElementById("view-calendar").classList.contains("active")) {
+        renderCalendarView();
+        renderAnalyticsView();
+      }
+      await sb.from("profiles").update({ language: lang }).eq("id", currentUser.id);
+      showToast(lang === "en" ? "Switched to English" : "已切換為繁體中文");
+    }
+
+    function renderAll() {
+      renderTodayView();
+      renderProfileView();
+      renderJournalHistory();
+      renderFriendsList();
     }
 
     function toggleAcc(id, header) {
       const body = document.getElementById(id);
-      if (!body) return;
       body.classList.toggle("collapsed");
-      const arrow = header.querySelector(".accordion-arrow");
-      if (arrow) arrow.textContent = body.classList.contains("collapsed") ? "▶" : "▼";
+      header.querySelector(".accordion-arrow").textContent = body.classList.contains("collapsed") ? "▶" : "▼";
     }
-
-    function showToast(msg) {
-      document.getElementById("reminderToastText").textContent = msg;
-      document.getElementById("reminderToast").classList.add("show");
-      playChimeSound();
-    }
-
-    function checkTodoReminders() {
-      const now = new Date();
-      const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-      state.todos.forEach(t => {
-        if (!t.done && !t.alerted && t.date === TODAY_STR && t.remindTime && t.remindTime === hhmm) {
-          t.alerted = true;
-          saveState();
-          showToast(`🔔 待辦提醒：${t.text}（${t.remindTime}）`);
-          if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-            new Notification("MIMOR 待辦提醒", { body: t.text });
-          }
-        }
-      });
-    }
-    setInterval(checkTodoReminders, 30000);
 
     function renderTodayView() {
-      // 彈性休養券顯示
-      const gt = typeof state.graceTokensLeft === "number" ? state.graceTokensLeft : 2;
-      document.getElementById("graceTokenDisplay").textContent = `🍃 本月彈性休養券：${gt} / 2 張`;
-
-      // 本週 7 日熱度
       const weekLabels = ["M", "T", "W", "T", "F", "S", "S"];
       const now = new Date();
       const dayOfWeek = (now.getDay() + 6) % 7;
       let activeDays = 0;
-      const dotsHtml = weekLabels.map((lbl, idx) => {
-        const d = new Date(now);
-        d.setDate(now.getDate() - dayOfWeek + idx);
-        const dStr = d.toISOString().slice(0, 10);
-        const hasLog = state.logs.some(l => l.date === dStr);
+      document.getElementById("weekDotsGrid").innerHTML = weekLabels.map((lbl, idx) => {
+        const d = new Date(now); d.setDate(now.getDate() - dayOfWeek + idx);
+        const ds = d.toISOString().slice(0, 10);
+        const hasLog = state.logs.some(l => l.date === ds);
         if (hasLog) activeDays++;
-        return `
-          <div class="w-day ${hasLog ? "done" : ""} ${dStr === TODAY_STR ? "today" : ""}">
-            <div style="font-size:10px; opacity:0.8;">${lbl}</div>
-            <div style="margin-top:2px;">${hasLog ? "✓" : "·"}</div>
-          </div>
-        `;
+        return `<div class="w-day ${hasLog ? "done" : ""} ${ds === TODAY_STR ? "today" : ""}"><div>${lbl}</div><div>${hasLog ? "✓" : "·"}</div></div>`;
       }).join("");
-      document.getElementById("weekDotsGrid").innerHTML = dotsHtml;
-      document.getElementById("weeklySummaryText").textContent = `本週已累積 ${activeDays} 天自律節奏`;
-
-      const doneToday = state.habits.filter(h => !!getTodayLog(h.id)).length;
+      document.getElementById("weeklySummaryText").textContent = t("weeklyDays")(activeDays);
+      document.getElementById("graceTokenDisplay").textContent = t("graceTokens")(state.graceTokensLeft ?? 2);
+      const doneToday = state.habits.filter(h => state.logs.some(l => l.habitId === h.id && l.date === TODAY_STR)).length;
       document.getElementById("todayScoreBadge").textContent = `${doneToday}/${state.habits.length}`;
 
-      // 目標倒數
-      document.getElementById("milestoneContainer").innerHTML = state.milestones.map(m => {
-        const daysLeft = Math.max(0, Math.ceil((new Date(m.date) - new Date(TODAY_STR)) / 86400000));
-        return `
-          <div class="m-card">
-            <div style="font-size:11px; font-weight:700; color:var(--terracotta);">${m.date.slice(5).replace("-", "/")} TARGET</div>
-            <div style="font-size:13.5px; font-weight:700; margin:3px 0;">${m.title}</div>
-            <div style="font-size:12px; color:var(--ink-sub);">倒數 <strong style="font-family:var(--font-serif); font-size:18px; color:var(--ink);">${daysLeft}</strong> 天</div>
-            ${m.pledge ? `<div class="m-pledge">🤝 宣誓：${m.pledge}</div>` : ""}
-          </div>
-        `;
-      }).join("");
+      document.getElementById("milestoneContainer").innerHTML = state.milestones.length
+        ? state.milestones.map(m => {
+            const left = Math.max(0, Math.ceil((new Date(m.date) - new Date(TODAY_STR)) / 86400000));
+            return `<div class="card" style="border-left:4px solid var(--terracotta);"><strong>${m.title}</strong><div style="font-size:12px; color:var(--ink-sub); margin-top:2px;">${t("goalSub")(m.date, left)}</div></div>`;
+          }).join("")
+        : `<div class="empty-state">${t("emptyGoals")}</div>`;
 
-      // 今日習慣
-      document.getElementById("habitContainer").innerHTML = state.habits.map(h => {
-        const todayLog = getTodayLog(h.id);
-        const isDone = !!todayLog && todayLog.type !== "grace";
-        const isGrace = !!todayLog && todayLog.type === "grace";
-        const hLogs = state.logs.filter(l => l.habitId === h.id);
-        const lastLog = hLogs.length ? hLogs[hLogs.length - 1] : null;
-        const rate = h.targetNum > 0 ? h.doneCount / h.targetNum : 0;
-        const isGoalMet = rate >= 1;
-        const isAlmost = !isGoalMet && rate >= 0.65 && (h.targetNum - h.doneCount === 1);
-        const catColor = getCatColor(h.cat);
-
-        return `
-          <div class="h-card ${isDone ? "checked" : ""} ${isGrace ? "grace-used" : ""} ${isAlmost && !isDone ? "almost-there" : ""}" style="border-left: 4px solid ${isGrace ? "#4A6B82" : isAlmost && !isDone ? "#C6923A" : catColor};">
-            <div class="h-row">
-              <button class="chk-btn" onclick="toggleHabitCheck('${h.id}')">${isGrace ? "🍃" : "✓"}</button>
-              <div class="h-meta-box" onclick="toggleDetailDrawer('hd-${h.id}')">
-                <div class="h-title-line">
-                  <span>${h.icon}</span>
-                  <span class="h-title-text">${h.name}</span>
-                  ${h.mode === "quit" ? `<span class="badge-pill badge-quit">戒除</span>` : ""}
-                  ${isGrace ? `<span class="badge-pill badge-grace">今日已休養</span>` : ""}
-                  <span class="badge-pill ${isGoalMet ? "badge-goal-met" : isAlmost ? "badge-almost" : ""}" style="${!isGoalMet && !isAlmost ? "background:var(--bg-warm); color:var(--ink-sub);" : ""}">
-                    ${h.doneCount}/${h.targetNum} ${isGoalMet ? "已達標" : isAlmost ? "差最後 1 次！" : `每${h.periodNum}${h.periodUnit}`}
-                  </span>
+      document.getElementById("habitContainer").innerHTML = state.habits.length
+        ? state.habits.map(h => {
+            const checked = state.logs.some(l => l.habitId === h.id && l.date === TODAY_STR);
+            const uLabel = t("unitMap")[h.periodUnit] || h.periodUnit;
+            return `
+              <div class="card ${checked ? "checked" : ""}" style="border-left:4px solid var(--primary);">
+                <div class="h-row">
+                  <button class="chk-btn" onclick="toggleHabitOnDate('${h.id}', '${TODAY_STR}')">✓</button>
+                  <div style="flex:1;">
+                    <div style="font-size:14px; font-weight:700;">${h.icon} ${h.name}</div>
+                    <div style="font-size:11.5px; color:var(--ink-sub);">${t("habitSub")(h.periodNum, uLabel, h.targetNum, h.doneCount)}</div>
+                  </div>
                 </div>
-                <div class="h-subline">${h.cat} · 累計 ${hLogs.length} 次</div>
-                ${h.stack ? `<div class="stack-hint">↳ ${h.stack}</div>` : ""}
               </div>
-              <button class="btn-ghost" onclick="openTimer('${h.id}')">⏱</button>
-            </div>
-            <div class="h-detail-drawer" id="hd-${h.id}">
-              <div class="last-prog-box">上一次進度：${lastLog ? `${lastLog.progress}（${lastLog.note || "無心得"}）` : "尚無歷史紀錄"}</div>
-              <div style="display:flex; flex-direction:column; gap:6px;">
-                <input id="inp-prog-${h.id}" class="inp" type="text" placeholder="本次進度（例：1300cc、超慢跑 35 分鐘）" />
-                <input id="inp-note-${h.id}" class="inp" type="text" placeholder="心得筆記..." />
-              </div>
-              <div class="tag-cloud">
-                ${state.resistanceTags.map(tg => `<button class="r-tag ${(tempSelectedTag[h.id] || (lastLog && lastLog.rTag)) === tg ? "active" : ""}" onclick="selectRTag('${h.id}', '${tg}', this)">${tg}</button>`).join("")}
-              </div>
-              <div style="display:flex; gap:6px; margin-bottom:8px;">
-                <input id="new-rtag-${h.id}" class="inp" type="text" placeholder="自訂標籤..." style="flex:1;" />
-                <button class="btn-ghost" onclick="createRTag('${h.id}')">+ 標籤</button>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button class="btn-ghost" style="flex:0.8; color:var(--slate); border-color:#C2D4E1;" onclick="useGraceToken('${h.id}')">🍃 用休養券</button>
-                <button class="btn-primary" style="flex:1.2;" onclick="saveHabitLogDetail('${h.id}')">儲存本次紀錄</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
+            `;
+          }).join("")
+        : `<div class="empty-state">${t("emptyHabits")}</div>`;
 
       document.getElementById("todoDateInp").value = document.getElementById("todoDateInp").value || TODAY_STR;
-      document.getElementById("todoContainer").innerHTML = state.todos.map(t => `
-        <div class="todo-item">
-          <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="toggleTodoItem('${t.id}')">
-            <input type="checkbox" ${t.done ? "checked" : ""} />
-            <span style="${t.done ? "text-decoration:line-through; color:var(--ink-mute);" : ""}">${t.text}</span>
-          </div>
-          <div class="todo-meta">
-            <span>${t.date.slice(5)}</span>
-            ${t.remindTime ? `<span>🔔 ${t.remindTime}</span>` : ""}
-          </div>
-        </div>
-      `).join("");
+      document.getElementById("todoContainer").innerHTML = state.todos.length
+        ? state.todos.map(td => `<div style="display:flex; justify-content:space-between; padding:6px 0; border-top:1px solid #F2EFE8; font-size:13px;"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" ${td.done ? "checked" : ""} onchange="toggleTodo('${td.id}')"/><span style="${td.done ? "text-decoration:line-through; color:var(--ink-mute);" : ""}">${td.text}</span></label><span style="font-size:11px; color:var(--amber);">${td.date.slice(5)} ${td.remindTime ? "🔔" + td.remindTime : ""}</span></div>`).join("")
+        : `<div style="font-size:12px; color:var(--ink-mute); text-align:center; padding:8px;">${t("emptyTodos")}</div>`;
     }
 
-    function useGraceToken(id) {
-      if (getTodayLog(id)) {
-        showToast("今日此習慣已有紀錄或已使用休養券。");
-        return;
-      }
-      if ((state.graceTokensLeft ?? 2) <= 0) {
-        showToast("本月彈性休養券已用完，下月 1 號將自動補發 2 張。");
-        return;
-      }
-      state.graceTokensLeft = (state.graceTokensLeft ?? 2) - 1;
-      state.logs.push({ id: "l" + Date.now(), habitId: id, date: TODAY_STR, progress: "使用彈性休養券", note: "有意識的休養，保留自律節奏", rTag: "#順暢無痛", type: "grace" });
-      triggerMicroFeedback();
-      saveState();
-      renderTodayView();
-      showToast("🍃 已使用休養券，今天好好休息，節奏未中斷！");
-    }
-
-    function selectRTag(habitId, tag, btn) {
-      tempSelectedTag[habitId] = tag;
-      btn.parentElement.querySelectorAll(".r-tag").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-    }
-
-    function createRTag(habitId) {
-      const inp = document.getElementById("new-rtag-" + habitId);
-      let val = inp.value.trim();
-      if (!val) return;
-      if (!val.startsWith("#")) val = "#" + val;
-      if (!state.resistanceTags.includes(val)) state.resistanceTags.push(val);
-      tempSelectedTag[habitId] = val;
-      saveState();
-      renderTodayView();
-      document.getElementById("hd-" + habitId).classList.add("open");
-    }
-
-    function toggleHabitCheck(id) {
-      const h = state.habits.find(item => item.id === id);
+    // 支援「今天」與「過去任意日期」的新增 / 取消打卡
+    async function toggleHabitOnDate(id, dateStr) {
+      const h = state.habits.find(x => x.id === id);
       if (!h) return;
-      const existing = getTodayLog(id);
-      if (existing) {
-        if (existing.type === "grace") {
-          state.graceTokensLeft = (state.graceTokensLeft ?? 0) + 1;
-        } else {
-          h.doneCount = Math.max(0, h.doneCount - 1);
-        }
-        state.logs = state.logs.filter(l => !(l.habitId === id && l.date === TODAY_STR));
+      const exists = state.logs.some(l => l.habitId === id && l.date === dateStr);
+      if (exists) {
+        state.logs = state.logs.filter(l => !(l.habitId === id && l.date === dateStr));
+        h.doneCount = Math.max(0, h.doneCount - 1);
       } else {
-        state.logs.push({ id: "l" + Date.now(), habitId: id, date: TODAY_STR, progress: "完成目標行動", note: "", rTag: "#順暢無痛", type: "done" });
+        state.logs.push({ id: "l" + Date.now(), habitId: id, date: dateStr, progress: "完成" });
         h.doneCount += 1;
-        triggerMicroFeedback();
-        if (h.doneCount >= h.targetNum) {
-          document.getElementById("quoteBannerTitle").textContent = `🏆 「${h.name}」達成 ${h.doneCount}/${h.targetNum} 目標解鎖`;
-          document.getElementById("quoteBannerText").textContent = masteryQuotes[Math.floor(Math.random() * masteryQuotes.length)];
-          document.getElementById("quoteBanner").classList.add("show");
-        }
+        if (navigator.vibrate) navigator.vibrate(15);
       }
-      saveState();
       renderTodayView();
+      if (document.getElementById("view-calendar").classList.contains("active")) {
+        renderCalendarView();
+        renderAnalyticsView();
+      }
+      await syncState();
     }
 
-    function toggleDetailDrawer(id) { document.getElementById(id).classList.toggle("open"); }
-
-    function saveHabitLogDetail(id) {
-      const h = state.habits.find(item => item.id === id);
-      const progVal = document.getElementById("inp-prog-" + id).value.trim();
-      const noteVal = document.getElementById("inp-note-" + id).value.trim();
-      const tagVal = tempSelectedTag[id] || "#順暢無痛";
-      const existing = getTodayLog(id);
-      if (existing) {
-        if (progVal) existing.progress = progVal;
-        if (noteVal) existing.note = noteVal;
-        existing.rTag = tagVal;
-      } else {
-        state.logs.push({ id: "l" + Date.now(), habitId: id, date: TODAY_STR, progress: progVal || "完成目標", note: noteVal, rTag: tagVal, type: "done" });
-        h.doneCount += 1;
-        triggerMicroFeedback();
-      }
-      saveState();
+    async function saveNewHabit() {
+      const name = document.getElementById("hNameInp").value.trim();
+      if (!name) return;
+      state.habits.push({
+        id: "h" + Date.now(),
+        icon: document.getElementById("hIconInp").value.trim() || "✨",
+        name,
+        periodNum: parseInt(document.getElementById("hPeriodNumInp").value) || 1,
+        periodUnit: document.getElementById("hPeriodUnitInp").value,
+        targetNum: parseInt(document.getElementById("hTargetNumInp").value) || 1,
+        doneCount: 0
+      });
+      document.getElementById("hNameInp").value = "";
+      closeModal("habitModal");
       renderTodayView();
+      await syncState();
     }
 
-    function addActionItem() {
-      const txt = document.getElementById("todoTextInp").value.trim();
-      const dt = document.getElementById("todoDateInp").value || TODAY_STR;
-      const tm = document.getElementById("todoTimeInp").value;
-      if (!txt) return;
-      if (tm && typeof Notification !== "undefined" && Notification.permission === "default") {
-        Notification.requestPermission();
-      }
-      state.todos.unshift({ id: "t" + Date.now(), text: txt, date: dt, remindTime: tm, done: false, alerted: false });
+    async function saveMilestone() {
+      const title = document.getElementById("mTitleInp").value.trim();
+      const date = document.getElementById("mDateInp").value;
+      if (!title || !date) return;
+      state.milestones.unshift({ id: "m" + Date.now(), title, date });
+      document.getElementById("mTitleInp").value = "";
+      closeModal("milestoneModal");
+      renderTodayView();
+      await syncState();
+    }
+
+    async function addActionItem() {
+      const text = document.getElementById("todoTextInp").value.trim();
+      if (!text) return;
+      state.todos.unshift({ id: "t" + Date.now(), text, date: document.getElementById("todoDateInp").value || TODAY_STR, remindTime: document.getElementById("todoTimeInp").value, done: false });
       document.getElementById("todoTextInp").value = "";
       document.getElementById("todoTimeInp").value = "";
-      saveState();
       renderTodayView();
+      await syncState();
     }
 
-    function toggleTodoItem(id) {
-      const t = state.todos.find(item => item.id === id);
-      if (t) {
-        t.done = !t.done;
-        if (t.done) triggerMicroFeedback();
-      }
-      saveState();
+    async function toggleTodo(id) {
+      const td = state.todos.find(x => x.id === id);
+      if (td) td.done = !td.done;
       renderTodayView();
+      await syncState();
     }
 
     function switchCalSubView(mode) {
@@ -1149,8 +950,7 @@
       document.getElementById("segAnaBtn").classList.toggle("active", !isCal);
       document.getElementById("subview-cal").style.display = isCal ? "block" : "none";
       document.getElementById("subview-ana").style.display = isCal ? "none" : "block";
-      if (isCal) renderCalendarView();
-      else renderAnalyticsView();
+      if (isCal) renderCalendarView(); else renderAnalyticsView();
     }
 
     function changeMonth(delta) {
@@ -1161,288 +961,183 @@
     }
 
     function renderCalendarView() {
-      const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
       document.getElementById("calMonthTitle").textContent = `${months[viewMonth]} ${viewYear}`;
-      const grid = document.getElementById("calGrid");
-      const wks = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      const wks = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
       let html = wks.map(w => `<div class="cal-wk">${w}</div>`).join("");
       const firstDay = new Date(viewYear, viewMonth, 1).getDay();
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-      for (let b = 0; b < firstDay; b++) html += `<div></div>`;
-      for (let d = 1; d <= daysInMonth; d++) {
-        const fullDate = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const dayLogs = state.logs.filter(l => l.date === fullDate);
-        const dayTodos = state.todos.filter(t => t.date === fullDate);
-        const icons = dayLogs.map(l => {
-          const h = state.habits.find(item => item.id === l.habitId);
-          return `<span style="background:${l.type === 'grace' ? '#4A6B82' : (h ? getCatColor(h.cat) : '#2E5244')}22; border-radius:4px; padding:0 2px;">${l.type === 'grace' ? '🍃' : (h ? h.icon : '•')}</span>`;
-        }).slice(0, 3).join("");
-        html += `
-          <div class="cal-cell ${fullDate === selectedCalDate ? "selected" : ""}" onclick="pickCalDate('${fullDate}')">
-            <span class="cal-num">${d}</span>
-            <div class="cal-icons">${icons}</div>
-            ${dayTodos.length ? `<div class="cal-todo-dot"></div>` : ""}
-          </div>
-        `;
+      const days = new Date(viewYear, viewMonth + 1, 0).getDate();
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= days; d++) {
+        const ds = `${viewYear}-${String(viewMonth + 1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        const cnt = state.logs.filter(l => l.date === ds).length;
+        html += `<div class="cal-cell ${ds === selectedCalDate ? "selected" : ""}" onclick="selectedCalDate='${ds}';renderCalendarView();"><span>${d}</span>${cnt ? `<span style="font-size:10px;color:var(--primary);">●${cnt}</span>` : ""}</div>`;
       }
-      grid.innerHTML = html;
-      renderCalDayDetail(selectedCalDate);
-      renderCategorySummary();
-    }
+      document.getElementById("calGrid").innerHTML = html;
 
-    function pickCalDate(d) { selectedCalDate = d; renderCalendarView(); }
-
-    function renderCalDayDetail(dateStr) {
-      const box = document.getElementById("calDayDetail");
-      const dayLogs = state.logs.filter(l => l.date === dateStr);
-      const dayTodos = state.todos.filter(t => t.date === dateStr);
-      let html = `<div style="font-size:13px; font-weight:800; color:var(--forest); margin-bottom:6px;">${dateStr} 紀錄明細</div>`;
-      if (!dayLogs.length && !dayTodos.length) html += `<div style="font-size:12px; color:var(--ink-sub);">當日無打卡或待辦紀錄。</div>`;
-      dayLogs.forEach(l => {
-        const h = state.habits.find(item => item.id === l.habitId);
-        html += `<div style="padding:7px 0; border-top:1px solid var(--border); font-size:12.5px;"><strong>${l.type === 'grace' ? '🍃 ' : (h ? h.icon + ' ' : '')}${h ? h.name : '習慣'}</strong>：${l.progress} <span style="font-size:11px; color:var(--terracotta);">${l.rTag || ""}</span>${l.note ? `<div style="font-size:11.5px; color:var(--ink-sub); margin-top:2px;">${l.note}</div>` : ""}</div>`;
-      });
-      dayTodos.forEach(t => {
-        html += `<div style="padding:7px 0; border-top:1px solid var(--border); font-size:12.5px; color:var(--amber);">📌 ${t.text} ${t.remindTime ? `（🔔 ${t.remindTime}）` : ""}</div>`;
-      });
-      box.innerHTML = html;
-    }
-
-    function renderCategorySummary() {
-      document.getElementById("catDirectoryContainer").innerHTML = state.categories.map(c => {
-        const items = state.habits.filter(h => h.cat === c.name);
-        return `
-          <div class="h-card" style="border-left:4px solid ${c.color};">
-            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:${c.color}; margin-bottom:6px;">
-              <span>${c.name}</span><span>${items.length} 項</span>
+      // 當日可編輯打卡明細（支援補打卡 / 取消）
+      let detailHtml = `<div style="font-size:13.5px; font-weight:800; color:var(--primary);">${selectedCalDate}</div>`;
+      detailHtml += `<div style="font-size:11.5px; color:var(--ink-mute); margin:3px 0 8px;">${t("calEditHint")}</div>`;
+      if (!state.habits.length) {
+        detailHtml += `<div style="font-size:12px; color:var(--ink-mute);">${t("calNoHabits")}</div>`;
+      } else {
+        detailHtml += state.habits.map(h => {
+          const isDone = state.logs.some(l => l.habitId === h.id && l.date === selectedCalDate);
+          return `
+            <div class="cal-habit-row">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <button class="chk-btn ${isDone ? "checked" : ""}" onclick="toggleHabitOnDate('${h.id}', '${selectedCalDate}')">✓</button>
+                <span style="font-size:13.5px; font-weight:600; ${isDone ? "color:var(--ink);" : "color:var(--ink-sub);"}">${h.icon} ${h.name}</span>
+              </div>
+              <span style="font-size:11px; font-weight:700; color:${isDone ? "var(--primary)" : "var(--ink-mute)"};">${isDone ? t("calChecked") : t("calUnchecked")}</span>
             </div>
-            ${items.map(h => `<div style="display:flex; justify-content:space-between; font-size:12.5px; padding:4px 0; border-top:1px solid #F2EFE8;"><span>${h.icon} ${h.name}</span><strong>${h.doneCount}/${h.targetNum}</strong></div>`).join("")}
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
+      document.getElementById("calDayDetail").innerHTML = detailHtml;
     }
 
     function renderAnalyticsView() {
-      // 1. 稟賦效應：里程碑印記
-      const totalDoneLogs = state.logs.filter(l => l.type !== "grace").length;
-      document.getElementById("totalAccumulatedText").textContent = `累計 ${totalDoneLogs} 次`;
-      const milestonesCfg = [
-        { req: 3, label: "初芽 3 次", code: "III" },
-        { req: 7, label: "穩步 7 次", code: "VII" },
-        { req: 30, label: "月度 30 次", code: "XXX" },
-        { req: 100, label: "大師 100 次", code: "C" }
-      ];
-      document.getElementById("medalGrid").innerHTML = milestonesCfg.map(m => `
-        <div class="medal-item ${totalDoneLogs >= m.req ? "unlocked" : ""}">
-          <div class="medal-ring"><div class="medal-core">${m.code}</div></div>
-          <div class="medal-label">${m.label}</div>
-        </div>
-      `).join("");
-
-      // 2. 心理帳戶統計
-      let savedMoney = 0, savedMins = 0;
-      state.logs.forEach(l => {
-        if (l.type === "grace") return;
-        const h = state.habits.find(item => item.id === l.habitId);
-        if (h && h.mode === "quit") {
-          savedMoney += Number(h.saveMoney || 0);
-          savedMins += Number(h.saveMins || 0);
-        }
-      });
-      document.getElementById("kpiSavedMins").innerHTML = `${savedMins} <span style="font-size:13px;">分鐘</span>`;
-      document.getElementById("kpiSavedMoney").textContent = `$${savedMoney}`;
-
-      // 3. 過去 14 天趨勢圖
       const counts = [];
-      let sum = 0;
       for (let i = 13; i >= 0; i--) {
-        const ds = getPastDateStr(i);
-        const c = state.logs.filter(l => l.date === ds).length;
-        counts.push(c); sum += c;
+        const d = new Date(); d.setDate(d.getDate() - i);
+        counts.push(state.logs.filter(l => l.date === d.toISOString().slice(0,10)).length);
       }
-      document.getElementById("trendAvgText").textContent = `平均 ${(sum / 14).toFixed(1)} 次/日`;
       const maxC = Math.max(3, ...counts);
       const pts = counts.map((c, idx) => `${20 + idx * 24.5},${100 - (c / maxC) * 76}`).join(" ");
-      const areaPts = `20,100 ${pts} ${20 + 13 * 24.5},100`;
-      document.getElementById("trendSvg").innerHTML = `
-        <defs>
-          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#2E5244" stop-opacity="0.28"/>
-            <stop offset="100%" stop-color="#2E5244" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <polygon points="${areaPts}" fill="url(#areaGrad)" />
-        <polyline points="${pts}" fill="none" stroke="#2E5244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        ${counts.map((c, idx) => `<circle cx="${20 + idx * 24.5}" cy="${100 - (c / maxC) * 76}" r="3" fill="#C6923A"/>`).join("")}
-      `;
-
-      document.getElementById("habitRateBars").innerHTML = state.habits.map(h => {
+      document.getElementById("trendSvg").innerHTML = `<polyline points="${pts}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>` + counts.map((c, idx) => `<circle cx="${20 + idx * 24.5}" cy="${100 - (c / maxC) * 76}" r="3" fill="#C6923A"/>`).join("");
+      document.getElementById("habitRateBars").innerHTML = state.habits.length ? state.habits.map(h => {
         const pct = Math.min(100, Math.round((h.doneCount / Math.max(1, h.targetNum)) * 100));
-        return `
-          <div class="bar-row">
-            <div class="bar-meta"><span>${h.icon} ${h.name}</span><strong>${pct}% (${h.doneCount}/${h.targetNum})</strong></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${getCatColor(h.cat)};"></div></div>
-          </div>
-        `;
-      }).join("");
-
-      const tagMap = {};
-      state.logs.forEach(l => { if (l.rTag) tagMap[l.rTag] = (tagMap[l.rTag] || 0) + 1; });
-      const entries = Object.entries(tagMap).sort((a, b) => b[1] - a[1]);
-      const maxTag = entries.length ? entries[0][1] : 1;
-      document.getElementById("tagDistBars").innerHTML = entries.map(([tg, cnt]) => `
-        <div class="bar-row">
-          <div class="bar-meta"><span>${tg}</span><strong>${cnt} 次</strong></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((cnt / maxTag) * 100)}%; background:var(--terracotta);"></div></div>
-        </div>
-      `).join("") || `<div style="font-size:12px; color:var(--ink-mute);">尚無標籤統計</div>`;
+        return `<div style="margin-bottom:8px;"><div style="display:flex; justify-content:space-between; font-size:12px;"><span>${h.icon} ${h.name}</span><strong>${pct}%</strong></div><div style="height:8px; background:var(--bg-warm); border-radius:99px; overflow:hidden; margin-top:3px;"><div style="height:100%; width:${pct}%; background:var(--primary);"></div></div></div>`;
+      }).join("") : `<div style="font-size:12px; color:var(--ink-mute);">${t("noHabitData")}</div>`;
     }
 
-    function saveJournalEntry() {
-      const energy = document.getElementById("energySlider").value;
+    async function saveJournalEntry() {
       const gratitude = document.getElementById("gratitudeInp").value.trim();
       const intention = document.getElementById("intentionInp").value.trim();
       if (!gratitude && !intention) return;
-      state.journals.unshift({ date: TODAY_STR, energy, gratitude: gratitude || "平穩推進", intention: intention || "保持節奏" });
+      state.journals.unshift({ date: TODAY_STR, energy: document.getElementById("energySlider").value, gratitude, intention });
       document.getElementById("gratitudeInp").value = "";
       document.getElementById("intentionInp").value = "";
-      triggerMicroFeedback();
-      saveState(); renderJournalHistory();
+      renderJournalHistory();
+      await syncState();
+      showToast(currentLang() === "en" ? "Reflection saved" : "復盤已同步至雲端");
     }
 
     function renderJournalHistory() {
-      document.getElementById("journalHistoryList").innerHTML = state.journals.map(j => `
-        <div class="journal-card">
-          <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-sub); margin-bottom:6px;">
-            <strong>${j.date}</strong><span style="color:var(--forest); font-weight:700;">能量 ${j.energy}/10</span>
-          </div>
-          <div style="font-size:13px; margin-bottom:4px;">🌿 <strong>感恩：</strong>${j.gratitude}</div>
-          <div style="font-size:12.5px; color:var(--slate);">🎯 <strong>明日意圖：</strong>${j.intention}</div>
-        </div>
-      `).join("");
-    }
-
-    function playChimeSound() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.16);
-          gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 1.1);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.16); osc.stop(ctx.currentTime + idx * 0.16 + 1.1);
-        });
-      } catch (e) {}
-    }
-
-    function openTimer(id) {
-      activeTimerHabitId = id;
-      const h = state.habits.find(item => item.id === id);
-      document.getElementById("timerTitle").textContent = `專注計時｜${h.icon} ${h.name}`;
-      applyCustomMinutes(); openModal("timerModal");
-    }
-    function applyCustomMinutes() {
-      clearInterval(timerHandle); timerHandle = null;
-      document.getElementById("timerStartBtn").textContent = "開始計時";
-      timerSec = (parseInt(document.getElementById("customMinInp").value) || 15) * 60;
-      renderTimerClock();
-    }
-    function renderTimerClock() {
-      document.getElementById("timerClock").textContent = `${String(Math.floor(timerSec / 60)).padStart(2, "0")}:${String(timerSec % 60).padStart(2, "0")}`;
-    }
-    function toggleTimer() {
-      const btn = document.getElementById("timerStartBtn");
-      if (timerHandle) { clearInterval(timerHandle); timerHandle = null; btn.textContent = "繼續計時"; }
-      else {
-        btn.textContent = "暫停";
-        timerHandle = setInterval(() => {
-          if (timerSec > 0) { timerSec--; renderTimerClock(); }
-          else { playChimeSound(); completeTimerHabit(); }
-        }, 1000);
-      }
-    }
-    function completeTimerHabit() {
-      clearInterval(timerHandle); timerHandle = null;
-      const mins = document.getElementById("customMinInp").value || 15;
-      const h = state.habits.find(item => item.id === activeTimerHabitId);
-      if (h) {
-        state.logs.push({ id: "l" + Date.now(), habitId: h.id, date: TODAY_STR, progress: `計時專注 ${mins} 分鐘`, note: "計時器完成", rTag: "#狀態極佳", type: "done" });
-        h.doneCount += 1; triggerMicroFeedback(); saveState();
-      }
-      closeModal("timerModal"); renderTodayView();
-    }
-    function closeTimerModal() { clearInterval(timerHandle); timerHandle = null; closeModal("timerModal"); }
-
-    function toggleQuitFields() {
-      document.getElementById("quitBonusFields").style.display = document.getElementById("hModeInp").value === "quit" ? "block" : "none";
-    }
-    function populateCatSelect() {
-      document.getElementById("hCatSelect").innerHTML = state.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
-    }
-    function addCustomCategory() {
-      const n = document.getElementById("newCatNameInp").value.trim();
-      if (!n) return;
-      state.categories.push({ name: n, color: document.getElementById("newCatColorInp").value });
-      document.getElementById("newCatNameInp").value = "";
-      saveState(); populateCatSelect(); document.getElementById("hCatSelect").value = n;
-    }
-    function saveNewHabit() {
-      const name = document.getElementById("hNameInp").value.trim();
-      if (!name) return;
-      state.habits.push({
-        id: "h" + Date.now(),
-        mode: document.getElementById("hModeInp").value,
-        icon: document.getElementById("hIconInp").value.trim() || "✨",
-        name,
-        periodNum: parseInt(document.getElementById("hPeriodNumInp").value) || 1,
-        periodUnit: document.getElementById("hPeriodUnitInp").value,
-        targetNum: parseInt(document.getElementById("hTargetNumInp").value) || 1,
-        doneCount: 0,
-        cat: document.getElementById("hCatSelect").value,
-        stack: document.getElementById("hStackInp").value.trim(),
-        saveMoney: parseInt(document.getElementById("hSaveMoneyInp").value) || 0,
-        saveMins: parseInt(document.getElementById("hSaveMinsInp").value) || 0
-      });
-      document.getElementById("hNameInp").value = "";
-      saveState(); closeModal("habitModal"); renderTodayView();
-    }
-
-    function saveMilestone() {
-      const title = document.getElementById("mTitleInp").value.trim();
-      const date = document.getElementById("mDateInp").value;
-      const pledge = document.getElementById("mPledgeInp").value.trim();
-      if (!title || !date) return;
-      state.milestones.unshift({ id: "m" + Date.now(), date, title, pledge });
-      document.getElementById("mTitleInp").value = "";
-      document.getElementById("mPledgeInp").value = "";
-      saveState(); closeModal("milestoneModal"); renderTodayView();
+      document.getElementById("journalHistoryList").innerHTML = state.journals.map(j => `<div class="card"><div style="font-size:11px; color:var(--ink-sub);">${j.date} · ${j.energy}/10</div><div style="font-size:13px; margin-top:4px;">🌿 ${j.gratitude || ""}</div><div style="font-size:12px; color:var(--slate); margin-top:2px;">🎯 ${j.intention || ""}</div></div>`).join("");
     }
 
     function copyMyCode() {
-      if (navigator.clipboard) navigator.clipboard.writeText("MIMOR-8842");
-      showToast("已複製專屬好友碼：MIMOR-8842");
+      if (!currentProfile) return;
+      navigator.clipboard?.writeText(currentProfile.friend_code);
+      showToast((currentLang() === "en" ? "Copied: " : "已複製好友碼：") + currentProfile.friend_code);
     }
-    function addFriendByCode() {
+
+    async function addFriendReal() {
       const code = document.getElementById("friendCodeInp").value.trim().toUpperCase();
-      if (!code) return;
-      state.friends.unshift({ code, name: `夥伴 (${code})`, status: "已加入監督圈", streak: "本週達標率 90%" });
+      if (code.length !== 6) return showToast(currentLang() === "en" ? "Enter a 6-char code" : "請輸入 6 碼英數好友碼");
+      if (code === currentProfile.friend_code) return showToast(currentLang() === "en" ? "Cannot add yourself" : "不能加自己為好友喔");
+      const { data: target } = await sb.from("profiles").select("*").eq("friend_code", code).single();
+      if (!target) return showToast(currentLang() === "en" ? "Friend code not found" : "找不到這組好友碼，請確認輸入是否正確");
+      const { error } = await sb.from("friendships").insert({ user_id: currentUser.id, friend_id: target.id });
+      if (error) return showToast(currentLang() === "en" ? "Already friends" : "已經是好友了");
       document.getElementById("friendCodeInp").value = "";
-      saveState(); renderFriendsList();
+      showToast(currentLang() === "en" ? `Added ${target.display_name}!` : `已成功加入「${target.display_name}」！`);
+      renderFriendsList();
     }
-    function renderFriendsList() {
-      document.getElementById("friendsContainer").innerHTML = state.friends.map(f => `
-        <div class="h-card" style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <div style="font-size:13.5px; font-weight:800;">${f.name} <span style="font-size:11px; color:var(--ink-mute);">(${f.code})</span></div>
-            <div style="font-size:12px; color:var(--forest); margin-top:2px;">${f.status}</div>
-            <div style="font-size:11px; color:var(--terracotta); margin-top:2px;">${f.streak}</div>
+
+    async function renderFriendsList() {
+      if (!currentUser || !currentProfile) return;
+      document.getElementById("circleMyCode").textContent = currentProfile.friend_code;
+      const { data: links } = await sb.from("friendships").select("friend_id").eq("user_id", currentUser.id);
+      if (!links || !links.length) {
+        document.getElementById("friendsContainer").innerHTML = `<div class="empty-state">${t("emptyFriends")}</div>`;
+        return;
+      }
+      const ids = links.map(l => l.friend_id);
+      const { data: profs } = await sb.from("profiles").select("*").in("id", ids);
+      document.getElementById("friendsContainer").innerHTML = (profs || []).map(p => `
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:40px; height:40px; border-radius:50%; background:var(--primary-soft); display:flex; align-items:center; justify-content:center; font-size:22px; overflow:hidden; flex-shrink:0;">${renderAvatarHtml(p.avatar)}</div>
+            <div>
+              <div style="font-size:13.5px; font-weight:800;">${p.display_name}</div>
+              <div style="font-size:11px; color:var(--ink-mute);">${p.friend_code}${p.bio ? " · " + p.bio : ""}</div>
+            </div>
           </div>
-          <button class="btn-ghost" onclick="showToast('已發送自律打氣給 ${f.name}！')">打氣</button>
+          <button class="btn-ghost" onclick="showToast('${currentLang() === "en" ? "Cheered " : "已送出打氣給 "}${p.display_name}!')">${t("cheerBtn")}</button>
         </div>
       `).join("");
+    }
+
+    function renderProfileView() {
+      if (!currentProfile || !currentUser) return;
+      document.getElementById("profAvatarView").innerHTML = renderAvatarHtml(currentProfile.avatar);
+      document.getElementById("profNameView").textContent = currentProfile.display_name || "MIMOR 旅人";
+      document.getElementById("profEmailView").textContent = currentUser.email;
+      document.getElementById("profCodeView").textContent = currentProfile.friend_code;
+      document.getElementById("profNicknameInp").value = currentProfile.display_name || "";
+      document.getElementById("profBioInp").value = currentProfile.bio || "";
+      document.getElementById("avatarPicker").innerHTML = AVATARS.map(a => `<button class="av-opt ${currentProfile.avatar === a ? "active" : ""}" onclick="pickAvatar('${a}')">${a}</button>`).join("");
+    }
+
+    function pickAvatar(a) {
+      currentProfile.avatar = a;
+      renderProfileView();
+    }
+
+    function renderAvatarHtml(av) {
+      if (av && (av.startsWith("http://") || av.startsWith("https://"))) {
+        return `<img src="${av}" alt="avatar" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" />`;
+      }
+      return av || "🌿";
+    }
+
+    async function uploadAvatarPhoto(input) {
+      const file = input.files[0];
+      if (!file || !currentUser) return;
+      showToast(currentLang() === "en" ? "Uploading photo..." : "正在壓縮並上傳照片...");
+      const img = new Image();
+      img.onload = async () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 256; canvas.height = 256;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, 256, 256);
+        canvas.toBlob(async (blob) => {
+          const filePath = `${currentUser.id}-${Date.now()}.jpg`;
+          const { error: upErr } = await sb.storage.from("avatars").upload(filePath, blob, { contentType: "image/jpeg", upsert: true });
+          if (upErr) return showToast("Upload error: " + upErr.message);
+          const { data: urlData } = sb.storage.from("avatars").getPublicUrl(filePath);
+          currentProfile.avatar = urlData.publicUrl;
+          await sb.from("profiles").update({ avatar: currentProfile.avatar }).eq("id", currentUser.id);
+          renderProfileView();
+          showToast(currentLang() === "en" ? "Avatar updated!" : "頭貼照片已更新！");
+        }, "image/jpeg", 0.82);
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    async function saveProfileChanges() {
+      const nick = document.getElementById("profNicknameInp").value.trim() || "MIMOR 旅人";
+      const bio = document.getElementById("profBioInp").value.trim();
+      currentProfile.display_name = nick;
+      currentProfile.bio = bio;
+      const { error } = await sb.from("profiles").update({
+        display_name: nick, bio, avatar: currentProfile.avatar || "🌿"
+      }).eq("id", currentUser.id);
+      if (error) return showToast("Error: " + error.message);
+      renderProfileView();
+      showToast(currentLang() === "en" ? "Profile saved!" : "個人資料已更新！");
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify({ profile: currentProfile, state }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `mimor-backup-${TODAY_STR}.json`;
+      a.click();
     }
 
     function switchView(name, btn) {
@@ -1451,17 +1146,16 @@
       document.getElementById("view-" + name).classList.add("active");
       btn.classList.add("active");
       if (name === "calendar") { renderCalendarView(); renderAnalyticsView(); }
-      if (name === "journal") renderJournalHistory();
       if (name === "circle") renderFriendsList();
+      if (name === "profile") renderProfileView();
     }
 
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    populateCatSelect();
-    renderTodayView();
-    renderJournalHistory();
-    renderFriendsList();
+    sb.auth.getSession().then(({ data }) => {
+      if (data && data.session && data.session.user) initSession(data.session.user);
+    });
   </script>
 </body>
 </html>
