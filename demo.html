@@ -818,7 +818,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "mimor_state_v4";
+    const STORAGE_KEY = "mimor_state_v5";
     const TODAY_STR = new Date().toISOString().slice(0, 10);
 
     const masteryQuotes = [
@@ -842,36 +842,12 @@
         { name: "專注成長", color: "#4A6B82" }
       ],
       resistanceTags: ["#順暢無痛", "#狀態極佳", "#微累硬撐", "#環境干擾", "#時間壓縮"],
-      milestones: [
-        { id: "m1", date: "2026-12-31", title: "跨年 10K 路跑完賽", pledge: "若未達標，請 Eric 喝咖啡" },
-        { id: "m2", date: "2027-01-20", title: "Q1 資產與投資組合複盤", pledge: "完成後獎勵自己一頓好料" }
-      ],
-      habits: [
-        { id: "h1", mode: "build", icon: "💧", name: "晨間溫水補充", periodNum: 1, periodUnit: "日", targetNum: 1, doneCount: 1, cat: "健康節律", stack: "當「刷完牙」後 ➔ 立刻喝 300cc 溫水", saveMoney: 0, saveMins: 0 },
-        { id: "h2", mode: "build", icon: "🏃", name: "有氧超慢跑訓練", periodNum: 1, periodUnit: "週", targetNum: 3, doneCount: 2, cat: "體能訓練", stack: "當「下班換裝」後 ➔ 穿上跑鞋", saveMoney: 0, saveMins: 0 },
-        { id: "h3", mode: "quit", icon: "🧋", name: "戒除含糖手搖飲", periodNum: 1, periodUnit: "週", targetNum: 5, doneCount: 4, cat: "健康節律", stack: "下午嘴饞 ➔ 改喝無糖黑豆茶", saveMoney: 65, saveMins: 15 },
-        { id: "h4", mode: "quit", icon: "📵", name: "睡前 1 小時不滑手機", periodNum: 1, periodUnit: "週", targetNum: 5, doneCount: 5, cat: "專注成長", stack: "22:30 鬧鐘響 ➔ 手機放客廳", saveMoney: 0, saveMins: 45 }
-      ],
-      todos: [
-        { id: "t1", text: "預約週六下午皮拉提斯課程", date: TODAY_STR, remindTime: "19:30", done: false, alerted: false },
-        { id: "t2", text: "補充無糖黑豆茶與高纖食材", date: getPastDateStr(0), remindTime: "", done: true, alerted: false }
-      ],
-      logs: [
-        { id: "l1", habitId: "h1", date: getPastDateStr(5), progress: "1000cc", note: "狀態穩定", rTag: "#順暢無痛", type: "done" },
-        { id: "l2", habitId: "h2", date: getPastDateStr(4), progress: "25 分鐘 / 步頻 180", note: "膝蓋無負擔", rTag: "#狀態極佳", type: "done" },
-        { id: "l3", habitId: "h3", date: getPastDateStr(3), progress: "成功克制", note: "改喝無糖黑豆茶", rTag: "#順暢無痛", type: "done" },
-        { id: "l4", habitId: "h4", date: getPastDateStr(2), progress: "提早入睡", note: "睡得很好", rTag: "#狀態極佳", type: "done" },
-        { id: "l5", habitId: "h2", date: getPastDateStr(1), progress: "30 分鐘 / 坡度 5", note: "流汗很舒壓", rTag: "#微累硬撐", type: "done" },
-        { id: "l6", habitId: "h1", date: TODAY_STR, progress: "1200cc", note: "比上次多喝 200cc", rTag: "#順暢無痛", type: "done" },
-        { id: "l7", habitId: "h4", date: TODAY_STR, progress: "克制成功 60 分鐘", note: "閱讀紙本書", rTag: "#狀態極佳", type: "done" }
-      ],
-      journals: [
-        { date: getPastDateStr(1), energy: 8, gratitude: "感謝自己即使微累還是完成了 30 分鐘有氧", intention: "起床先喝溫水再看訊息" }
-      ],
-      friends: [
-        { code: "MIMOR-3091", name: "Eric", status: "10K 備戰 3/3 已達標", streak: "本週達標率 100%" },
-        { code: "MIMOR-5518", name: "Claire", status: "戒含糖飲料第 12 天", streak: "本週達標率 86%" }
-      ]
+      milestones: [],
+      habits: [],
+      todos: [],
+      logs: [],
+      journals: [],
+      friends: []
     };
 
     let state = loadState();
