@@ -395,7 +395,9 @@
         <div id="quoteBanner" class="quote-banner">
           <button class="quote-close" onclick="document.getElementById('quoteBanner').classList.remove('show')">×</button>
           <div style="font-size:12px; font-weight:800; color:#8A621A;" id="quoteTitle">🏆 達成目標解鎖</div>
-          <div style="font-size:15px; font-weight:700; color:#231F16; margin-top:6px; line-height:1.45;" id="quoteText"></div>
+          <div style="font-size:15px; font-weight:700; color:#231F16; margin-top:6px; line-height:1.45;" id="quoteText">
+</div>
+<div style="font-size:12px; font-weight:600; color:#8A7A52; margin-top:8px; text-align:right;" id="quoteSource"></div>
         </div>
 
         <div class="accordion-header" onclick="toggleAcc('acc-categories', this)">
@@ -750,12 +752,126 @@
     ];
     const DEFAULT_TAGS = ["#順暢無痛", "#狀態極佳", "#微累硬撐", "#環境干擾", "#時間壓縮"];
     const BOOK_QUOTES = [
-      "「真正的強大，是在疲憊時依然守住最小底線的篤定。」",
-      "「你不需要一次做到完美，只需要成為『不放棄的那個人』。」",
-      "「每天進步 1%，一年後的你會是現在的 37 倍。」",
-      "「行動不是動機的結果，而是啟動動機的開關。」",
-      "「自律不是限制自由，而是為你創造更大的人生選擇權。」"
-    ];
+  // 1. 《自律神經超圖解》
+  { text: "「只要放慢呼吸的節奏，副交感神經就會立刻收到『現在很安全』的訊號。」", source: "——《自律神經超圖解》" },
+  { text: "「自律神經失衡不是意志力太差，而是身體長期忘記了『如何好好休息』。」", source: "——《自律神經超圖解》" },
+
+  // 2. 《行為》
+  { text: "「每一個當下的行為，都是前一秒的激素、前一天的環境與數年來神經塑形的總和。」", source: "——《行為》" },
+  { text: "「理解大腦的運作限制，能讓我們對自己與他人多一分慈悲與清醒。」", source: "——《行為》" },
+
+  // 3. 《為什麼要睡覺？》
+  { text: "「睡眠不是懶惰的象徵，而是大腦與身體每天進行最高規格修復的時刻。」", source: "——《為什麼要睡覺？》" },
+  { text: "「世界上沒有任何一種藥物，能像一夜好眠那樣同時強化記憶、情緒與免疫力。」", source: "——《為什麼要睡覺？》" },
+
+  // 4. 《改變是大腦的本能》
+  { text: "「你的大腦終其一生都在重新佈線，你反覆關注的事，就會成為你大腦的形狀。」", source: "——《改變是大腦的本能》" },
+  { text: "「神經元會一起激發，也會一起連結；每一次練習，都是在替新習慣鋪設高速公路。」", source: "——《改變是大腦的本能》" },
+
+  // 5. 《Hard to Break》
+  { text: "「想戒掉舊習慣，光靠『禁止』往往會失敗，因為大腦需要一個替代的獎賞。」", source: "——《Hard to Break》" },
+  { text: "「真正的改變不是硬碰硬的克制，而是重新設計觸發慾望的線索與環境。」", source: "——《Hard to Break》" },
+
+  // 6. 《為什麼斑馬不會得胃潰瘍》
+  { text: "「斑馬只在被追逐時緊張，人類卻會為了還沒發生的明天，讓身體承受整天的壓力。」", source: "——《為什麼斑馬不會得胃潰瘍》" },
+  { text: "「慢性壓力最傷身的不是事件本身，而是我們沒有在危機過後把警報關掉。」", source: "——《為什麼斑馬不會得胃潰瘍》" },
+
+  // 7. 《原子習慣》
+  { text: "「每天進步 1%，一年後的你會是現在的 37 倍。」", source: "——《原子習慣》" },
+  { text: "「你不會上升到你目標的高度，你只會掉到你系統的水準。」", source: "——《原子習慣》" },
+
+  // 8. 《好習慣，壞習慣》
+  { text: "「習慣是你人生中的隱形自動駕駛儀，它幫你省下高達四成以上的日常意志力。」", source: "——《好習慣，壞習慣》" },
+  { text: "「改變環境的摩擦力，永遠比逼自己咬牙堅持更有效率。」", source: "——《好習慣，壞習慣》" },
+
+  // 9. 《自制力》
+  { text: "「真正的自制力不是苦行僧般的壓抑，而是清楚知道自己真正想要什麼。」", source: "——《自制力》" },
+  { text: "「對失誤保持自我同情，反而比嚴厲自責更容易讓你重回正軌。」", source: "——《自制力》" },
+
+  // 10. 《微習慣》
+  { text: "「一個小到不可能失敗的行動，就能騙過大腦的惰性，成功啟動整天的慣性。」", source: "——《微習慣》" },
+  { text: "「哪怕今天只做一個伏地挺身、只讀一頁書，你依然是『沒有中斷的人』。」", source: "——《微習慣》" },
+
+  // 11. 《為什麼我們這樣生活，那樣工作？》
+  { text: "「你無法徹底消滅一個舊習慣，但你可以保留同樣的提示與獎賞，替換中間的慣性行為。」", source: "——《為什麼我們這樣生活，那樣工作？》" },
+  { text: "「核心習慣的威力在於，只要先做好這一件事，其他好事就會像骨牌一樣跟著倒下。」", source: "——《為什麼我們這樣生活，那樣工作？》" },
+
+  // 12. 《How to Change》
+  { text: "「善用『全新開始效應』，把每個週一、月初或新的一天，都當成重寫劇本的起點。」", source: "——《How to Change》" },
+  { text: "「改變的障礙各有不同，先診斷是忘了做、太枯燥還是沒動力，再對症下藥。」", source: "——《How to Change》" },
+
+  // 13. 《好心情手冊》
+  { text: "「你的情緒不是由發生的事情決定，而是由你『如何解讀這件事』所決定。」", source: "——《好心情手冊》" },
+  { text: "「把腦中的自我批判寫下來，你會發現它們大多只是扭曲的自動化思考。」", source: "——《好心情手冊》" },
+
+  // 14. 《自我接納的力量》（The Happiness Trap）
+  { text: "「越是拼命想趕走痛苦的情緒，我們反而越容易被困在與情緒的拉鋸戰裡。」", source: "——《自我接納的力量》" },
+  { text: "「真正的平靜，是允許不舒服的念頭在心裡路過，同時繼續朝你在乎的價值前進。」", source: "——《自我接納的力量》" },
+
+  // 15. 《The Chimp Paradox》
+  { text: "「當情緒像猩猩一樣失控時，先讓牠發洩完或冷靜下來，再用理性的大腦接手方向盤。」", source: "——《The Chimp Paradox》" },
+  { text: "「你不用消滅內心衝動的自己，你只需要學會管理牠、安撫牠，並為自己的選擇負責。」", source: "——《The Chimp Paradox》" },
+
+  // 16. 《The Craving Mind》
+  { text: "「用好奇心觀察焦慮與渴望，把它從『我受不了了』轉化成『喔，這個感覺正在來臨』。」", source: "——《The Craving Mind》" },
+  { text: "「正念不是讓大腦一片空白，而是在衝動出現的那一秒，為自己創造選擇的空間。」", source: "——《The Craving Mind》" },
+
+  // 17. 《情緒敏捷力》
+  { text: "「情緒只是資料，不是指令；你可以感受到害怕，同時依然選擇勇敢踏出下一步。」", source: "——《情緒敏捷力》" },
+  { text: "「從『我很焦慮』改說『我注意到我有焦慮的感受』，就能立刻拉開與情緒的距離。」", source: "——《情緒敏捷力》" },
+
+  // 18. 《EQ》
+  { text: "「情緒覺察是所有自我管理的起點，看不見的情緒，最容易在背後操控你的決定。」", source: "——《EQ》" },
+  { text: "「高情商不是沒有脾氣，而是懂得在適當的時刻，用適當的方式照顧好自己與關係。」", source: "——《EQ》" },
+
+  // 19. 《認知覺醒》
+  { text: "「所謂的自律，不是咬牙硬撐，而是用『消除模糊』讓正確的行動變得無比清晰。」", source: "——《認知覺醒》" },
+  { text: "「成長真正的分水嶺，是懂得在舒適區邊緣刻意逗留，既不躺平也不盲目崩潰。」", source: "——《認知覺醒》" },
+
+  // 20. 《底層邏輯》
+  { text: "「普通人改變結果，優秀的人改變原因，頂級的人改變模型。」", source: "——《底層邏輯》" },
+  { text: "「把事情做對只是基本功，先想清楚底層規律，努力才不會白費在錯誤的戰場。」", source: "——《底層邏輯》" },
+
+  // 21. 《快思慢想》
+  { text: "「大腦的直覺系統追求省力，但重要的決定，值得多花三秒叫醒理性系統來覆核。」", source: "——《快思慢想》" },
+  { text: "「我們對自己直覺的信心，往往遠大於直覺本身真正的準確度。」", source: "——《快思慢想》" },
+
+  // 22. 《The Scout Mindset》
+  { text: "「士兵心態只想證明自己是對的；斥候心態則只想看清楚事情真正的樣貌。」", source: "——《The Scout Mindset》" },
+  { text: "「承認自己看錯並不是失敗，而是地圖更新了，讓你離真相更近一步。」", source: "——《The Scout Mindset》" },
+
+  // 23. 《清醒思考的藝術》
+  { text: "「承認『我不知道』，是避開大部分愚蠢決策與認知偏誤的第一道防線。」", source: "——《清醒思考的藝術》" },
+  { text: "「與其追求每次都做最完美的選擇，不如先學會避開那些顯而易見的錯誤。」", source: "——《清醒思考的藝術》" },
+
+  // 24. 《系統思考》
+  { text: "「今天的問題，往往源自昨天解決問題的方法；看懂整體迴路，才不會治標不治本。」", source: "——《系統思考》" },
+  { text: "「真正的改變槓桿點，通常不在更用力推，而在調整系統的規則與回饋速度。」", source: "——《系統思考》" },
+
+  // 25. 《刻意練習》
+  { text: "「沒有目標與回饋的重複只是消耗，走出舒適區並修正錯誤，才叫真正的練習。」", source: "——《刻意練習》" },
+  { text: "「頂尖表現從來不是天賦的專利，而是長期累積高品質『心理表徵』的結果。」", source: "——《刻意練習》" },
+
+  // 26. 《Make It Stick》
+  { text: "「學習時感覺『有點吃力』，往往代表大腦正在進行最深層、最有效的記憶連結。」", source: "——《Make It Stick》" },
+  { text: "「主動回想與自我測驗一次，效果勝過把同一頁筆記反覆讀上十遍。」", source: "——《Make It Stick》" },
+
+  // 27. 《深度工作力》
+  { text: "「在高度分心的時代，能夠長時間專注於一件有價值的事，就是你最強大的超能力。」", source: "——《深度工作力》" },
+  { text: "「高品質的工作產出，等於投入的時間乘上專注的強度。」", source: "——《深度工作力》" },
+
+  // 28. 《恆毅力》
+  { text: "「天賦乘以努力等於技能，技能乘以努力才會真正轉化為成就。」", source: "——《恆毅力》" },
+  { text: "「恆毅力不是一時的熱血沸騰，而是跌倒之後依然願意拍拍灰塵，明天繼續上場。」", source: "——《恆毅力》" },
+
+  // 29. 《The Practicing Mind》
+  { text: "「當你把注意力從『何時達成終點』拉回『眼前的這個步驟』，焦慮就會立刻消失。」", source: "——《The Practicing Mind》" },
+  { text: "「過程本身就是目的；享受每一次笨拙卻真實的練習，結果自然會水到渠成。」", source: "——《The Practicing Mind》" },
+
+  // 30. 《心態致勝》
+  { text: "「固定型思維害怕犯錯，成長型思維則把每一次卡關都當成升級的邀請函。」", source: "——《心態致勝》" },
+  { text: "「你現在不會，不代表你永遠不會，那只是『還沒學會』而已。」", source: "——《心態致勝》" }
+];
 
     function playChime(isComplete = false) {
       if (state.soundEnabled === false) return;
@@ -775,13 +891,14 @@
     }
 
     function showBookQuote(habitName, targetNum) {
-      const q = BOOK_QUOTES[Math.floor(Math.random() * BOOK_QUOTES.length)];
-      document.getElementById("quoteTitle").textContent = currentLang() === "en"
-        ? `🏆 "${habitName}" reached ${targetNum}/${targetNum}!`
-        : `🏆 「${habitName}」達成 ${targetNum}/${targetNum} 目標解鎖`;
-      document.getElementById("quoteText").textContent = q;
-      document.getElementById("quoteBanner").classList.add("show");
-    }
+  const item = BOOK_QUOTES[Math.floor(Math.random() * BOOK_QUOTES.length)];
+  document.getElementById("quoteTitle").textContent = currentLang() === "en"
+    ? `🏆 "${habitName}" reached ${targetNum}/${targetNum}!`
+    : `🏆 「${habitName}」達成 ${targetNum}/${targetNum} 目標解鎖`;
+  document.getElementById("quoteText").textContent = item.text;
+  document.getElementById("quoteSource").textContent = item.source;
+  document.getElementById("quoteBanner").classList.add("show");
+}
 
     const I18N = {
       "zh-TW": {
